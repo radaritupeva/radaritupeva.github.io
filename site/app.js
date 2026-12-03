@@ -5,8 +5,11 @@
  * o navegador não reclassifica nada. */
 "use strict";
 
-// Preencher quando existir um canal oficial do projeto (e-mail ou página de "issues").
-const CONTATO_CORRECOES = { texto: "", url: "" };
+// Canal de correções do projeto: a página de "issues" do repositório no GitHub.
+const CONTATO_CORRECOES = {
+  texto: "página de avisos do projeto no GitHub",
+  url: "https://github.com/rogerioacruz/radar-itupeva/issues",
+};
 
 let D = null; // dados carregados
 const porCod = new Map();
@@ -542,7 +545,12 @@ function telaLocal(id) {
 
 function telaSobre() {
   const contato = CONTATO_CORRECOES.url
-    ? h("p", {}, "Para pedir uma correção: ", h("a", { href: CONTATO_CORRECOES.url }, CONTATO_CORRECOES.texto || CONTATO_CORRECOES.url), ".")
+    ? [
+      h("p", {}, "Para pedir uma correção, abra um aviso na ",
+        h("a", { href: CONTATO_CORRECOES.url, target: "_blank", rel: "noopener" }, CONTATO_CORRECOES.texto || CONTATO_CORRECOES.url),
+        ". Informe o endereço da página do Radar, o que está errado e, se possível, o link do documento oficial que mostra o dado certo."),
+      h("p", { class: "nota" }, "É preciso ter uma conta gratuita no GitHub. Os avisos ficam públicos."),
+    ]
     : h("p", {}, "O canal para pedir correções ainda não foi configurado nesta versão de teste. ",
       "Enquanto isso, confira sempre o documento oficial ligado a cada dado: ele é a referência.");
 
@@ -669,6 +677,10 @@ async function iniciar() {
   const gerado = new Date(D.gerado_em);
   document.getElementById("rodape-atualizacao").textContent =
     `Dados coletados em ${gerado.toLocaleDateString("pt-BR")}.`;
+  if (CONTATO_CORRECOES.url) {  // princípio 6: o contato para correções aparece em todas as páginas
+    preencher(document.getElementById("rodape-contato"), "Encontrou um erro? Avise na ",
+      h("a", { href: CONTATO_CORRECOES.url, target: "_blank", rel: "noopener" }, CONTATO_CORRECOES.texto), ".");
+  }
 
   window.addEventListener("hashchange", rotear);
   rotear();
