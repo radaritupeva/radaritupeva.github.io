@@ -1,0 +1,350 @@
+{
+  "gerado_em": "2026-12-03T18:16:49+00:00",
+  "aviso": "Prova de conceito. Presença vem da lista estruturada do SAPL; indicações, requerimentos e votos foram extraídos automaticamente do texto das atas em PDF e podem conter erros de leitura. Confira sempre na fonte indicada em cada item.",
+  "vereador": {
+    "cod_parlamentar": 10,
+    "nome_parlamentar": "Osvando",
+    "nome_completo": "Osvando Ferreira dos Santos",
+    "partido": "MDB",
+    "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/parlamentar/parlamentar_mostrar_proc?cod_parlamentar=10"
+  },
+  "sessoes": [
+    {
+      "cod_sessao_plen": 302,
+      "data": "17/11/2026",
+      "titulo": "19ª Reunião Ordinária da 1ª Sessão Legislativa da 15ª Legislatura 17 de Novembro de 2026 (Terça-feira)",
+      "tipo": "Ordinária",
+      "presente": true,
+      "total_presentes": 13,
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/sessao_plenaria/agenda_sessao_plen_mostrar_proc?cod_sessao_plen=302&dat_sessao=17/11/2026",
+      "ata": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data": "04/11/2026",
+      "titulo": "18ª Reunião Ordinária da 1ª Sessão Legislativa da 15ª Legislatura 04 de Novembro de 2026 (Quarta-feira)",
+      "tipo": "Ordinária",
+      "presente": true,
+      "total_presentes": 11,
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/sessao_plenaria/agenda_sessao_plen_mostrar_proc?cod_sessao_plen=301&dat_sessao=04/11/2026",
+      "ata": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao"
+    },
+    {
+      "cod_sessao_plen": 300,
+      "data": "22/10/2026",
+      "titulo": "8ª Reunião Audiência Pública da 1ª Sessão Legislativa da 15ª Legislatura 22 de Outubro de 2026 (Quinta-feira)",
+      "tipo": "Audiência Pública",
+      "presente": true,
+      "total_presentes": 8,
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/sessao_plenaria/agenda_sessao_plen_mostrar_proc?cod_sessao_plen=300&dat_sessao=22/10/2026",
+      "ata": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/300_ata_sessao"
+    },
+    {
+      "cod_sessao_plen": 299,
+      "data": "20/10/2026",
+      "titulo": "17ª Reunião Ordinária da 1ª Sessão Legislativa da 15ª Legislatura 20 de Outubro de 2026 (Terça-feira)",
+      "tipo": "Ordinária",
+      "presente": true,
+      "total_presentes": 13,
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/sessao_plenaria/agenda_sessao_plen_mostrar_proc?cod_sessao_plen=299&dat_sessao=20/10/2026",
+      "ata": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao"
+    },
+    {
+      "cod_sessao_plen": 298,
+      "data": "06/10/2026",
+      "titulo": "16ª Reunião Ordinária da 1ª Sessão Legislativa da 15ª Legislatura 06 de Outubro de 2026 (Terça-feira)",
+      "tipo": "Ordinária",
+      "presente": true,
+      "total_presentes": 12,
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/sessao_plenaria/agenda_sessao_plen_mostrar_proc?cod_sessao_plen=298&dat_sessao=06/10/2026",
+      "ata": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/298_ata_sessao"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data": "22/09/2026",
+      "titulo": "15ª Reunião Ordinária da 1ª Sessão Legislativa da 15ª Legislatura 22 de Setembro de 2026 (Terça-feira)",
+      "tipo": "Ordinária",
+      "presente": true,
+      "total_presentes": 12,
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/sessao_plenaria/agenda_sessao_plen_mostrar_proc?cod_sessao_plen=297&dat_sessao=22/09/2026",
+      "ata": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao"
+    }
+  ],
+  "indicacoes": [
+    {
+      "cod_sessao_plen": 299,
+      "data_sessao": "20/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao",
+      "autor_na_ata": "VEREADOR OSVANDO FERREIRA DOS SANTOS",
+      "numero": 449,
+      "numeros_do_grupo": [
+        449,
+        450
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "INSTALAÇÃO DE LIXEIRAS PÚBLICAS EM PONTOS ESTRATÉGICOS DA RUA GERALDO FERRAZ, NO BAIRRO RIO DAS PEDRAS"
+    },
+    {
+      "cod_sessao_plen": 299,
+      "data_sessao": "20/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao",
+      "autor_na_ata": "VEREADOR OSVANDO FERREIRA DOS SANTOS",
+      "numero": 450,
+      "numeros_do_grupo": [
+        449,
+        450
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "RESTAURAÇÃO DE TRECHO DE ASFALTO DA ESTRADA MUNICIPAL ORESTE FAVOTTO (COM ACESSO PELA VIA PAULO LEONE), NO BAIRRO MEDEIROS"
+    },
+    {
+      "cod_sessao_plen": 298,
+      "data_sessao": "06/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/298_ata_sessao",
+      "autor_na_ata": "VEREADOR OSVANDO FERREIRA DOS SANTOS",
+      "numero": 431,
+      "numeros_do_grupo": [
+        431
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "MANUTENÇÃO GERAL NAS ESTRADAS DE TERRA DO MUNICÍPIO, CONTEMPLANDO O NIVELAMENTO COM MOTONIVELADORA"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data_sessao": "22/09/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao",
+      "autor_na_ata": "VEREADOR OSVANDO FERREIRA DOS SANTOS",
+      "numero": 399,
+      "numeros_do_grupo": [
+        399,
+        400
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "INSTALAÇÃO DE CÂMERAS DE MONITORAMENTO EM TODOS OS PONTOS DO MUNICÍPIO QUE SE TORNARAM EM LOCAIS DE DESCARTE CLANDESTINO DE MATERIAIS, ENTRE OUTRAS PROVIDÊNCIAS"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data_sessao": "22/09/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao",
+      "autor_na_ata": "VEREADOR OSVANDO FERREIRA DOS SANTOS",
+      "numero": 400,
+      "numeros_do_grupo": [
+        399,
+        400
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "ESTUDOS TÉCNICOS E OPERACIONAIS PARA AUMENTAR A FREQUÊNCIA DO SERVIÇO DE COLETA (CATA- TRECO), NO BAIRRO RIO DAS PEDRAS"
+    }
+  ],
+  "requerimentos": [],
+  "votos_nominais": [
+    {
+      "cod_sessao_plen": 302,
+      "data_sessao": "17/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao",
+      "item": 1,
+      "item_na_ata": "PRIMEIRO",
+      "materia": "PRIMEIRO TURNO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE EMENDA A LEI ORGÂNICA MUNICIPAL DE ITUPEVA Nº 37, DE AUTORIA DOS VEREADORES SIGNATÁRIOS, QUE ALTERA A REDAÇÃO E ACRESCENTA DISPOSITIVOS QUE ESPECIFICA NA LE ORGÂNICA DO MUNICÍPIO DE ITUPEVA, ESTADO DE SÃO PAULO",
+      "voto": "REJEITO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 302,
+      "data_sessao": "17/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao",
+      "item": 2,
+      "item_na_ata": "SEGUNDO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE LEI COMPLEMENTAR Nº 693, DE AUTORIA DO EXECUTIVO, QUE AUTORIZA O MUNICÍPIO DE ITUPEVA A PROMOVER O RECONHECIMENTO DOS EFEITOS FUNCIONAIS E O PAGAMENTO DOS REFLEXOS FINANCEIROS RETROATIVOS DECORRENTES DA SUSPENSÃO DA CONTAGEM DE TEMPO PARA AQUISIÇÃO DE ANUÊNIO, TRIÊNIO, QUINQUÊNIO, SEXTA-PARTE, LICENÇA-PRÊMIO E DEMAIS VANTAGENS EQUIVALENTES DURANTE O",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 302,
+      "data_sessao": "17/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao",
+      "item": 3,
+      "item_na_ata": "TERCEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE LEI COMPLEMENTAR Nº 680, DE AUTORIA DO EXECUTIVO, QUE ALTERA A LEI COMPLEMENTAR Nº 388, DE 11 DE NOVEMBRO DE 2015, PARA INCLUIR NOVA FONTE DE FINANCIAMENTO DO INSTITUTO DE PREVIDÊNCIA SOCIAL DOS SERVIDORES DE ITUPEVA-ITUPEVA PREVIDÊNCIA",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 1,
+      "item_na_ata": "PRIMEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE DECRETO LEGISLATIVO Nº 475, DE AUTORIA DO NOBRE VEREADOR OSVANDO FERREIRA DOS SANTOS, QUE CONCEDE TÍTULO DE CIDADÃO ITUPEVENSE AO SENHOR OZEAS FERREIRA DA SILVA",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 11 (ONZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 2,
+      "item_na_ata": "SEGUNDO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE LEI COMPLEMENTAR Nº 692, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A FIXAÇÃO DOS VENCIMENTOS DOS CONSELHEIROS TUTELARES NO ÂMBITO DO MUNICÍPIO DE ITUPEVA, ESTADO DE SÃO PAULO, E DÁ OUTRAS PROVIDÊNCIAS",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 3,
+      "item_na_ata": "TERCEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE SUBEMENDA Nº 01, DE AUTORIA DA COMISSÃO DE ECONOMIA, FINANÇAS E ORÇAMENTO, QUE ALTERA DISPOSITIVOS DA EMENDA MODIFICATIVA Nº 01, DE AUTORIA DO NOBRE VEREADOR DUZINHO, AO PROJETO DE LEI COMPLEMENTAR Nº 677, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A PRESTAÇÃO DOS SERVIÇOS DE REMOÇÃO, DEPÓSITO E GUARDA DE VEÍCULOS RECOLHIDOS EM DECORRÊNCIA DE INFRAÇÕ",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 4,
+      "item_na_ata": "QUARTO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO COM REDAÇÃO FINAL AO PROJETO DE EMENDA MODIFICATIVA Nº 01 DE AUTORIA DO NOBRE VEREADOR DUZINHO, QUE ALTERA DISPOSITIVOS DO PROJETO DE LEI COMPLEMENTAR Nº 677, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A PRESTAÇÃO DOS SERVIÇOS DE REMOÇÃO, DEPÓSITO E GUARDA DE VEÍCULOS RECOLHIDOS EM DECORRÊNCIA DE INFRAÇÕES DE TRÂNSITO OU ABANDONO, BEM COMO AUTORIZA A CONCESSÃO E O",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 5,
+      "item_na_ata": "QUINTO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE SUBEMENDA Nº 01 DE AUTORIA DA COMISSÃO DE ECONOMIA, FINANÇAS E ORÇAMENTO, QUE ALTERA DISPOSITIVOS DA EMENDA MODIFICATIVA Nº 02, DE AUTORIA DA COMISSÃO DE OBRAS, SERVIÇOS PÚBLICOS E MEIO AMBIENTE, AO PROJETO DE LEI COMPLEMENTAR Nº 677, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A PRESTAÇÃO DOS SERVIÇOS DE REMOÇÃO, DEPÓSITO E GUARDA DE VEÍCULOS RECOLHI",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 6,
+      "item_na_ata": "SEXTO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE SUBEMENDA Nº 02 DE AUTORIA DA COMISSÃO DE ECONOMIA, FINANÇAS E ORÇAMENTO, QUE ALTERA DISPOSITIVOS DA EMENDA MODIFICATIVA Nº 02, DE AUTORIA DA COMISÃO DE OBRAS, SERVIÇOS PÚBLICOS E MEIO AMBIENTE, AO PROJETO DE LEI COMPLEMENTAR Nº 677, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A PRESTAÇÃO DOS SERVIÇOS DE REMOÇÃO, DEPÓSITO E GUARDA DE VEÍCULOS RECOLHID",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 7,
+      "item_na_ata": "SÉTIMO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO COM REDAÇÃO FINAL AO PROJETO DE EMENDA MODIFICATIVA Nº 02, DE AUTORIA DA COMISSÃO DE OBRAS E SERVIÇOS PÚBLICOS E MEIO AMBIENTE, QUE ALTERA DISPOSITIVOS DO PROJETO DE LEI COMPLEMENTAR Nº 677, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A PRESTAÇÃO DOS SERVIÇOS DE REMOÇÃO, DEPÓSITO E GUARDA DE VEÍCULOS RECOLHIDOS EM DECORRÊNCIA DE INFRAÇÕES DE TRÂNSITO OU ABANDONO, B",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 8,
+      "item_na_ata": "OITAVO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO COM REDAÇÃO FINAL AO PROJETO DE LEI COMPLEMENTAR Nº 677, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A PRESTAÇÃO DOS SERVIÇOS DE REMOÇÃO, DEPÓSITO E GUARDA DE VEÍCULOS RECOLHIDOS EM DECORRÊNCIA DE INFRAÇÕES DE TRÂNSITO OU ABANDONO, BEM COMO AUTORIZA A CONCESSÃO E O CREDENCIAMENTO DO SERVIÇO PÚBLICO AQUI DISCRIMINADO E DÁ OUTRAS PROVIDÊNCIAS",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 299,
+      "data_sessao": "20/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao",
+      "item": 1,
+      "item_na_ata": "PRIMEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE EMENDA MODIFICATIVA Nº 02, DE AUTORIA DOS NOBRES VEREADORES SIGNATÁRIOS, QUE ALTERA DISPOSITIVO DO PROJETO DE LEI COMPLEMENTAR Nº 691, DE AUTORIA DO EXECUTIVO, QUE INSTITUI O PROGRAMA DE RECUPERAÇÃO FISCAL-REFIS A SER REALIZADO NO EXERCÍCIO DE 2026 PELO MUNICÍPIO DE ITUPEVA E DÁ OUTRAS PROVIDÊNCIAS DE NATUREZA ESPECÍFICA",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 299,
+      "data_sessao": "20/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao",
+      "item": 3,
+      "item_na_ata": "TERCEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE EMENDA MODIFICATIVA Nº 04, DE AUTORIA DA NOBRE VEREADORA JU ALBUQUERQUE, QUE ALTERA DISPOSITIVO DO PROJETO DE LEI COMPLEMENTAR Nº 691, DE AUTORIA DO EXECUTIVO, QUE INSTITUI O PROGRAMA DE RECUPERAÇÃO FISCAL-REFIS A SER REALIZADO NO EXERCÍCIO DE 2026 PELO MUNICÍPIO DE ITUPEVA E DÁ OUTRAS PROVIDÊNCIAS DE NATUREZA ESPECÍFICA",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 299,
+      "data_sessao": "20/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao",
+      "item": 5,
+      "item_na_ata": "QUINTO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO COM REDAÇÃO FINAL AO PROJETO DE LEI COMPLEMENTAR Nº 691, DE AUTORIA DO EXECUTIVO, QUE INSTITUI O PROGRAMA DE RECUPERAÇÃO FISCAL - REFIS A SER REALIZADO NO EXERCÍCIO DE 2026 PELO MUNICÍPIO DE ITUPEVA E DÁ OUTRAS PROVIDÊNCIAS DE NATUREZA ESPECÍFICA",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data_sessao": "22/09/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao",
+      "item": 1,
+      "item_na_ata": "PRIMEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO SO PROJETO DE LEI COMPLEMENTAR Nº 686, DE AUTORIA DO EXECUTIVO, QUE CRIA FUNÇÕES DE CONFIANÇA NO QUADRO DE PESSOAL DA PREFEITURA MUNICIPAL DE ITUPEVA E DÁ OUTRAS PROVIDÊNCIAS",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "REJEITADO POR 08 (OITO) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data_sessao": "22/09/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao",
+      "item": 2,
+      "item_na_ata": "SEGUNDO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE LEI COMPLEMENTAR Nº 688, DE AUTORIA DO EXECUTIVO, QUE AUTORIZA A DESAFETAÇÃO DA ÁREA QUE ESPECIFICA, OBJETIVANDO A CONSTRUÇÃO DE UNIDADE ESCOLAR NO MUNICÍPIO DE ITUPEVA E DÁ OUTRAS PROVIDÊNCIAS",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 11 (ONZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data_sessao": "22/09/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao",
+      "item": 3,
+      "item_na_ata": "TECEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE LEI Nº 1.857, DE AUTORIA DO EXECUTIVO, QUE AUTORIZA A ABERTURA DE CRÉDITO ADICIONAL ESPECIAL NO ORÇAMENTO VIGENTE E DÁ OUTRAS PROVIDÊNCIAS",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 11 (ONZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data_sessao": "22/09/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao",
+      "item": 4,
+      "item_na_ata": "QUARTO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE LEI COMPLEMENTAR Nº 689, DE AUTORIA DO EXECUTIVO, QUE ALTERA, ACRESCENTA E REVOGA DISPOSITIVOS DA LEI COMPLEMENTAR Nº 551, DE 19 DE JUNHO DE 2024, QUE DISPÕE SOBRE A REORGANIZAÇÃO DA ESTRUTURA ADMINISTRATIVA DA ADMINISTRAÇÃO PÚBLICA DO PODER EXECUTIVO DO MUNICÍPIO DE ITUPEVA, DOS ÓRGÃOS DA PREFEITURA MUNICIPAL E DO QUADRO DE CARGOS DE PROVIMENTO EM ",
+      "voto": "APROVO",
+      "nome_na_ata": "OSVANDO FERREIRA DOS SANTOS",
+      "resultado": "APROVADO POR UNANIMIDADE DE 11 (ONZE) VOTOS"
+    }
+  ],
+  "calculos_do_radar": {
+    "sessoes_analisadas": 6,
+    "sessoes_com_presenca": 6,
+    "percentual_presenca": 100.0,
+    "indicacoes": 5,
+    "requerimentos": 0,
+    "votos_nominais": 18,
+    "nota": "Contagens feitas pelo Radar a partir das fontes acima; não são números oficiais da Câmara."
+  },
+  "alertas": []
+}

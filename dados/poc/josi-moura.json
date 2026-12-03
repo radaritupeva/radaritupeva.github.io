@@ -1,0 +1,561 @@
+{
+  "gerado_em": "2026-12-03T18:17:12+00:00",
+  "aviso": "Prova de conceito. Presença vem da lista estruturada do SAPL; indicações, requerimentos e votos foram extraídos automaticamente do texto das atas em PDF e podem conter erros de leitura. Confira sempre na fonte indicada em cada item.",
+  "vereador": {
+    "cod_parlamentar": 30,
+    "nome_parlamentar": "Josi Moura",
+    "nome_completo": "Gelzileide de Araujo Moura",
+    "partido": "Repub",
+    "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/parlamentar/parlamentar_mostrar_proc?cod_parlamentar=30"
+  },
+  "sessoes": [
+    {
+      "cod_sessao_plen": 302,
+      "data": "17/11/2026",
+      "titulo": "19ª Reunião Ordinária da 1ª Sessão Legislativa da 15ª Legislatura 17 de Novembro de 2026 (Terça-feira)",
+      "tipo": "Ordinária",
+      "presente": true,
+      "total_presentes": 13,
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/sessao_plenaria/agenda_sessao_plen_mostrar_proc?cod_sessao_plen=302&dat_sessao=17/11/2026",
+      "ata": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data": "04/11/2026",
+      "titulo": "18ª Reunião Ordinária da 1ª Sessão Legislativa da 15ª Legislatura 04 de Novembro de 2026 (Quarta-feira)",
+      "tipo": "Ordinária",
+      "presente": true,
+      "total_presentes": 11,
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/sessao_plenaria/agenda_sessao_plen_mostrar_proc?cod_sessao_plen=301&dat_sessao=04/11/2026",
+      "ata": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao"
+    },
+    {
+      "cod_sessao_plen": 300,
+      "data": "22/10/2026",
+      "titulo": "8ª Reunião Audiência Pública da 1ª Sessão Legislativa da 15ª Legislatura 22 de Outubro de 2026 (Quinta-feira)",
+      "tipo": "Audiência Pública",
+      "presente": true,
+      "total_presentes": 8,
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/sessao_plenaria/agenda_sessao_plen_mostrar_proc?cod_sessao_plen=300&dat_sessao=22/10/2026",
+      "ata": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/300_ata_sessao"
+    },
+    {
+      "cod_sessao_plen": 299,
+      "data": "20/10/2026",
+      "titulo": "17ª Reunião Ordinária da 1ª Sessão Legislativa da 15ª Legislatura 20 de Outubro de 2026 (Terça-feira)",
+      "tipo": "Ordinária",
+      "presente": true,
+      "total_presentes": 13,
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/sessao_plenaria/agenda_sessao_plen_mostrar_proc?cod_sessao_plen=299&dat_sessao=20/10/2026",
+      "ata": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao"
+    },
+    {
+      "cod_sessao_plen": 298,
+      "data": "06/10/2026",
+      "titulo": "16ª Reunião Ordinária da 1ª Sessão Legislativa da 15ª Legislatura 06 de Outubro de 2026 (Terça-feira)",
+      "tipo": "Ordinária",
+      "presente": true,
+      "total_presentes": 12,
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/sessao_plenaria/agenda_sessao_plen_mostrar_proc?cod_sessao_plen=298&dat_sessao=06/10/2026",
+      "ata": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/298_ata_sessao"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data": "22/09/2026",
+      "titulo": "15ª Reunião Ordinária da 1ª Sessão Legislativa da 15ª Legislatura 22 de Setembro de 2026 (Terça-feira)",
+      "tipo": "Ordinária",
+      "presente": true,
+      "total_presentes": 12,
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/consultas/sessao_plenaria/agenda_sessao_plen_mostrar_proc?cod_sessao_plen=297&dat_sessao=22/09/2026",
+      "ata": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao"
+    }
+  ],
+  "indicacoes": [
+    {
+      "cod_sessao_plen": 302,
+      "data_sessao": "17/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": null,
+      "numeros_do_grupo": [
+        486,
+        487,
+        488
+      ],
+      "numero_inferido_pela_ordem": false,
+      "texto": "CONTRATAÇÃO DE MÉDICO ESPECIALISTA EM GERIATRIA PARA ATENDIMENTO À POPULAÇÃO IDOSA DO MUNICÍPIO"
+    },
+    {
+      "cod_sessao_plen": 302,
+      "data_sessao": "17/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": null,
+      "numeros_do_grupo": [
+        486,
+        487,
+        488
+      ],
+      "numero_inferido_pela_ordem": false,
+      "texto": "AMPLIAÇÃO DOS ATENDIMENTOS DE FISIOTERAPIA PARA PACIENTES EM RECUPERAÇÃO PÓS-CIRÚRGICA"
+    },
+    {
+      "cod_sessao_plen": 302,
+      "data_sessao": "17/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": null,
+      "numeros_do_grupo": [
+        486,
+        487,
+        488
+      ],
+      "numero_inferido_pela_ordem": false,
+      "texto": "IMPLANTAÇÃO DE REDUTOR DE VELOCIDADE NA RUA VICENTE FALCO, NO BAIRRO VALE DAS PEDRAS, REITERANDO O LADO DA QUADRA DE ESPORTES DA VILA INDEPENDÊNCIA"
+    },
+    {
+      "cod_sessao_plen": 302,
+      "data_sessao": "17/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": null,
+      "numeros_do_grupo": [
+        486,
+        487,
+        488
+      ],
+      "numero_inferido_pela_ordem": false,
+      "texto": "INSTALAÇÃO, SINALIZAÇÃO E MANUTENÇÃO DOS PONTOS DE OFÍCIO Nº 314/2025, PROTOCOLADO EM 3 DE DEZEMBRO DE 2025, MAS NÃO ATENDIDO"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": 463,
+      "numeros_do_grupo": [
+        463,
+        464,
+        465
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "AMPLIAÇÃO DA CEMEB CATHARINA REINHOLZ SABO"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": 464,
+      "numeros_do_grupo": [
+        463,
+        464,
+        465
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "INSTALAÇÃO DE PONTO DE ÔNIBUS NAS PROXIMIDADES DA SABESP, NA VILA APARECIDA"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": 465,
+      "numeros_do_grupo": [
+        463,
+        464,
+        465
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "CRIAÇÃO E IMPLEMENTAÇÃO DE PROTOCOLO MUNICIPAL DE ATENDIMENTO INTEGRAL A ADOLESCENTES E ADULTOS COM TRANSTORNO DO ESPECTRO AUTISTA (TEA), TRANSTORNO DO DÉFICIT DE ATENÇÃO E HIPERATIVIDADE (TDAH) E OUTRAS CONDIÇÕES DO NEURODESENVOLVIMENTO"
+    },
+    {
+      "cod_sessao_plen": 299,
+      "data_sessao": "20/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": 454,
+      "numeros_do_grupo": [
+        454,
+        455,
+        456
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "OPERAÇÃO TAPA- BURACO E MANUTENÇÃO DO PAVIMENTO DAS RUAS DA VILA ESPERANÇA"
+    },
+    {
+      "cod_sessao_plen": 299,
+      "data_sessao": "20/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": 455,
+      "numeros_do_grupo": [
+        454,
+        455,
+        456
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "MELHORIAS NA SINALIZAÇÃO, ORGANIZAÇÃO DO TRÂNSITO E SEGURANÇA NO DESEMBARQUE DE ALUNOS NA RUA GERALDO FERRAZ, BAIRRO RIO DAS PEDRAS"
+    },
+    {
+      "cod_sessao_plen": 299,
+      "data_sessao": "20/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": 456,
+      "numeros_do_grupo": [
+        454,
+        455,
+        456
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "CONSTRUÇÃO DE CALÇADA ENTRE O MERCADO CENTRAL, LOCALIZADO PRÓXIMO À PORTARIA DO CAFEZAL 4, ATÉ A PORTARIA DO CAFEZAL 6 E O RESIDENCIAL CHALÉ"
+    },
+    {
+      "cod_sessao_plen": 298,
+      "data_sessao": "06/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/298_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": 408,
+      "numeros_do_grupo": [
+        408,
+        409,
+        410
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "AMPLIAÇÃO DA ACADEMIA AO AR LIVRE LOCALIZADA NO GINÁSIO MUNICIPAL ADOLFO BARBI, NO BAIRRO RIO DAS PEDRAS"
+    },
+    {
+      "cod_sessao_plen": 298,
+      "data_sessao": "06/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/298_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": 409,
+      "numeros_do_grupo": [
+        408,
+        409,
+        410
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "PAVIMENTAÇÃO DA VIA WALDOMIRO BERTASSI COM A MAIOR BREVIDADE POSSÍVEL"
+    },
+    {
+      "cod_sessao_plen": 298,
+      "data_sessao": "06/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/298_ata_sessao",
+      "autor_na_ata": "VEREADORA JOSI MOURA",
+      "numero": 410,
+      "numeros_do_grupo": [
+        408,
+        409,
+        410
+      ],
+      "numero_inferido_pela_ordem": true,
+      "texto": "INSTALAÇÃO DE PLACA DE SINALIZAÇÃO E DEMARCAÇÃO DE VAGA DE ESTACIONAMENTO EXCLUSIVA PARA IDOSOS NAS DEPENDÊNCIAS DO SESNUTRI"
+    }
+  ],
+  "requerimentos": [
+    {
+      "cod_sessao_plen": 302,
+      "data_sessao": "17/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao",
+      "numero": "178/2026",
+      "autor_na_ata": "JOSI MOURA",
+      "ementa": "SOLICITANDO AO SENHOR PREFEITO MUNICIPAL, INFORMAÇÕES SOBRE O SISTEMA DE ESCOAMENTO DE ÁGUAS PLUVIAIS NA RUA ARTHUR SANDANIEL, BAIRRO SANTA ELIZA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 302,
+      "data_sessao": "17/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao",
+      "numero": "180/2026",
+      "autor_na_ata": "JOSI MOURA",
+      "ementa": "SOLICITANDO AO SENHOR PREFEITO MUNICIPAL, INFORMAÇÕES SOBRE A OFERTA DE CURSOS TÉCNICOS E PROFISSIONALIZANTES GRATUITOS E A IMPLANTAÇÃO DE UNIDADE DA ETEC OU FATEC NO MUNICÍPIO",
+      "resultado": "APROVADO POR UNANIMIDADE DE 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "numero": "170/2026",
+      "autor_na_ata": "JOSI MOURA",
+      "ementa": "SOLICITANDO AO SENHOR PREFEITO MUNICIPAL, INFORMAÇÕES SOBRE O PROCESSO SELETIVO DA DESIGNAÇÃO DE SERVIDORES PARA ATUAÇÃO NA FUNÇÃO DE GERENTE DE UNIDADE DE SAÚDE",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "numero": "171/2026",
+      "autor_na_ata": "JOSI MOURA",
+      "ementa": "SOLICITANDO AO SENHOR PREFEITO MUNICIPAL, INFORMAÇÕES SOBRE AS MATRÍCULAS ESCOLARES PARA O ANO LETIVO 2027 DAS CRIANÇAS E ADOLESCENTES RESIDENTES NO BAIRRO BARÃO DA BOA VISTA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "numero": "172/2026",
+      "autor_na_ata": "JOSI MOURA",
+      "ementa": "SOLICITANDO AO SENHOR PREFEITO MUNICIPAL, INFORMAÇÕES SOBRE O PORTÃO DE ACESSO NO PARQUE DA CIDADE, LOCALIZADO EM FRENTE AO CINETREATRO, COM SAÍDA PARA A AVENIDA EMANCIPADORES DO MUNICÍPIO",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 298,
+      "data_sessao": "06/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/298_ata_sessao",
+      "numero": "156/2026",
+      "autor_na_ata": "JOSI MOURA",
+      "ementa": "SOLICITANDO AO SENHOR PREFEITO MUNICIPAL, INFORMAÇÕES SOBRE O PROTOCOLO ADOTADO PELO MUNICÍPIO PARA O ATENDIMENTO DE PACIENTES COM TRANSTORNO DO ESPECTRO AUTISTA (TEA), ASSISTIDOS PELO CENTRO DE ACOLHIMENTO, INCLUSÃO E ORIENTAÇÃO (CAIO), AO ATINGIREM A MAIORIDADE (18 ANOS)",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 298,
+      "data_sessao": "06/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/298_ata_sessao",
+      "numero": "158/2026",
+      "autor_na_ata": "JOSI MOURA",
+      "ementa": "SOLICITANDO AO SENHOR PREFEITO MUNICIPAL, INFORMAÇÕES E DOCUMENTOS REFERENTES À NÃO APLICAÇÃO DAS LEIS MUNICIPAIS Nº 2.359/2023 QUE ESTABELECEU A OBRIGATORIEDADE DA AFIXAÇÃO DE PLACAS RELATIVAS AO DISQUE DIREITOS HUMANOS - DISQUE 100 E LEI Nº 2.367/2023, QUE ESTABELECEU OBRIGAÇÃO SEMELHANTE QUANTO À DIVULGAÇÃO DO CANAL LIGUE 180",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 298,
+      "data_sessao": "06/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/298_ata_sessao",
+      "numero": "163/2026",
+      "autor_na_ata": "JOSI MOURA SOLICITANDO AO SENHOR PREFEITO MUNICIPAL",
+      "ementa": "INFORMAÇÕES REFERENTES À SOLICITAÇÃO DE AVALIAÇÃO E ADOÇÃO DE PROVIDÊNCIAS EM RAZÃO DO RISCO DE QUEDA DE ÁRVORES SOBRE RESIDÊNCIA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 11 (ONZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data_sessao": "22/09/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao",
+      "numero": "142/2026",
+      "autor_na_ata": "JOSI MOURA",
+      "ementa": "SOLICITANDO AO SENHOR PREFEITO MUNICIPAL, INFORMAÇÕES SOBRE A ABERTURA DO PORTÃO DE ACESSO AO PARQUE DA CIDADE, LOCALIZADO NA SAÍDA PARA A RUA FRANCISCO NAKAZATO",
+      "resultado": null
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data_sessao": "22/09/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao",
+      "numero": "144/2026",
+      "autor_na_ata": "JOSI MOURA",
+      "ementa": "SOLICITANDO AO SENHOR PREFEITO MUNICIPAL, INFORMAÇÕES SOBRE O CRONOGRAMA DE LICENÇAS-PRÊMIO DOS SERVIDORES DO CORPO DE BOMBEIROS DO MUNICÍPIO",
+      "resultado": "APROVADO POR UNANIMIDADE DE 11 (ONZE) VOTOS"
+    }
+  ],
+  "votos_nominais": [
+    {
+      "cod_sessao_plen": 302,
+      "data_sessao": "17/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao",
+      "item": 1,
+      "item_na_ata": "PRIMEIRO",
+      "materia": "PRIMEIRO TURNO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE EMENDA A LEI ORGÂNICA MUNICIPAL DE ITUPEVA Nº 37, DE AUTORIA DOS VEREADORES SIGNATÁRIOS, QUE ALTERA A REDAÇÃO E ACRESCENTA DISPOSITIVOS QUE ESPECIFICA NA LE ORGÂNICA DO MUNICÍPIO DE ITUPEVA, ESTADO DE SÃO PAULO",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 302,
+      "data_sessao": "17/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao",
+      "item": 2,
+      "item_na_ata": "SEGUNDO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE LEI COMPLEMENTAR Nº 693, DE AUTORIA DO EXECUTIVO, QUE AUTORIZA O MUNICÍPIO DE ITUPEVA A PROMOVER O RECONHECIMENTO DOS EFEITOS FUNCIONAIS E O PAGAMENTO DOS REFLEXOS FINANCEIROS RETROATIVOS DECORRENTES DA SUSPENSÃO DA CONTAGEM DE TEMPO PARA AQUISIÇÃO DE ANUÊNIO, TRIÊNIO, QUINQUÊNIO, SEXTA-PARTE, LICENÇA-PRÊMIO E DEMAIS VANTAGENS EQUIVALENTES DURANTE O",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 302,
+      "data_sessao": "17/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/302_ata_sessao",
+      "item": 3,
+      "item_na_ata": "TERCEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE LEI COMPLEMENTAR Nº 680, DE AUTORIA DO EXECUTIVO, QUE ALTERA A LEI COMPLEMENTAR Nº 388, DE 11 DE NOVEMBRO DE 2015, PARA INCLUIR NOVA FONTE DE FINANCIAMENTO DO INSTITUTO DE PREVIDÊNCIA SOCIAL DOS SERVIDORES DE ITUPEVA-ITUPEVA PREVIDÊNCIA",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 1,
+      "item_na_ata": "PRIMEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE DECRETO LEGISLATIVO Nº 475, DE AUTORIA DO NOBRE VEREADOR OSVANDO FERREIRA DOS SANTOS, QUE CONCEDE TÍTULO DE CIDADÃO ITUPEVENSE AO SENHOR OZEAS FERREIRA DA SILVA",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 11 (ONZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 2,
+      "item_na_ata": "SEGUNDO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE LEI COMPLEMENTAR Nº 692, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A FIXAÇÃO DOS VENCIMENTOS DOS CONSELHEIROS TUTELARES NO ÂMBITO DO MUNICÍPIO DE ITUPEVA, ESTADO DE SÃO PAULO, E DÁ OUTRAS PROVIDÊNCIAS",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 3,
+      "item_na_ata": "TERCEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE SUBEMENDA Nº 01, DE AUTORIA DA COMISSÃO DE ECONOMIA, FINANÇAS E ORÇAMENTO, QUE ALTERA DISPOSITIVOS DA EMENDA MODIFICATIVA Nº 01, DE AUTORIA DO NOBRE VEREADOR DUZINHO, AO PROJETO DE LEI COMPLEMENTAR Nº 677, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A PRESTAÇÃO DOS SERVIÇOS DE REMOÇÃO, DEPÓSITO E GUARDA DE VEÍCULOS RECOLHIDOS EM DECORRÊNCIA DE INFRAÇÕ",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 4,
+      "item_na_ata": "QUARTO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO COM REDAÇÃO FINAL AO PROJETO DE EMENDA MODIFICATIVA Nº 01 DE AUTORIA DO NOBRE VEREADOR DUZINHO, QUE ALTERA DISPOSITIVOS DO PROJETO DE LEI COMPLEMENTAR Nº 677, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A PRESTAÇÃO DOS SERVIÇOS DE REMOÇÃO, DEPÓSITO E GUARDA DE VEÍCULOS RECOLHIDOS EM DECORRÊNCIA DE INFRAÇÕES DE TRÂNSITO OU ABANDONO, BEM COMO AUTORIZA A CONCESSÃO E O",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 5,
+      "item_na_ata": "QUINTO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE SUBEMENDA Nº 01 DE AUTORIA DA COMISSÃO DE ECONOMIA, FINANÇAS E ORÇAMENTO, QUE ALTERA DISPOSITIVOS DA EMENDA MODIFICATIVA Nº 02, DE AUTORIA DA COMISSÃO DE OBRAS, SERVIÇOS PÚBLICOS E MEIO AMBIENTE, AO PROJETO DE LEI COMPLEMENTAR Nº 677, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A PRESTAÇÃO DOS SERVIÇOS DE REMOÇÃO, DEPÓSITO E GUARDA DE VEÍCULOS RECOLHI",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 6,
+      "item_na_ata": "SEXTO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE SUBEMENDA Nº 02 DE AUTORIA DA COMISSÃO DE ECONOMIA, FINANÇAS E ORÇAMENTO, QUE ALTERA DISPOSITIVOS DA EMENDA MODIFICATIVA Nº 02, DE AUTORIA DA COMISÃO DE OBRAS, SERVIÇOS PÚBLICOS E MEIO AMBIENTE, AO PROJETO DE LEI COMPLEMENTAR Nº 677, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A PRESTAÇÃO DOS SERVIÇOS DE REMOÇÃO, DEPÓSITO E GUARDA DE VEÍCULOS RECOLHID",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 7,
+      "item_na_ata": "SÉTIMO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO COM REDAÇÃO FINAL AO PROJETO DE EMENDA MODIFICATIVA Nº 02, DE AUTORIA DA COMISSÃO DE OBRAS E SERVIÇOS PÚBLICOS E MEIO AMBIENTE, QUE ALTERA DISPOSITIVOS DO PROJETO DE LEI COMPLEMENTAR Nº 677, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A PRESTAÇÃO DOS SERVIÇOS DE REMOÇÃO, DEPÓSITO E GUARDA DE VEÍCULOS RECOLHIDOS EM DECORRÊNCIA DE INFRAÇÕES DE TRÂNSITO OU ABANDONO, B",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 301,
+      "data_sessao": "04/11/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/301_ata_sessao",
+      "item": 8,
+      "item_na_ata": "OITAVO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO COM REDAÇÃO FINAL AO PROJETO DE LEI COMPLEMENTAR Nº 677, DE AUTORIA DO EXECUTIVO, QUE DISPÕE SOBRE A PRESTAÇÃO DOS SERVIÇOS DE REMOÇÃO, DEPÓSITO E GUARDA DE VEÍCULOS RECOLHIDOS EM DECORRÊNCIA DE INFRAÇÕES DE TRÂNSITO OU ABANDONO, BEM COMO AUTORIZA A CONCESSÃO E O CREDENCIAMENTO DO SERVIÇO PÚBLICO AQUI DISCRIMINADO E DÁ OUTRAS PROVIDÊNCIAS",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 10 (DEZ) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 299,
+      "data_sessao": "20/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao",
+      "item": 1,
+      "item_na_ata": "PRIMEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE EMENDA MODIFICATIVA Nº 02, DE AUTORIA DOS NOBRES VEREADORES SIGNATÁRIOS, QUE ALTERA DISPOSITIVO DO PROJETO DE LEI COMPLEMENTAR Nº 691, DE AUTORIA DO EXECUTIVO, QUE INSTITUI O PROGRAMA DE RECUPERAÇÃO FISCAL-REFIS A SER REALIZADO NO EXERCÍCIO DE 2026 PELO MUNICÍPIO DE ITUPEVA E DÁ OUTRAS PROVIDÊNCIAS DE NATUREZA ESPECÍFICA",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 299,
+      "data_sessao": "20/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao",
+      "item": 3,
+      "item_na_ata": "TERCEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE EMENDA MODIFICATIVA Nº 04, DE AUTORIA DA NOBRE VEREADORA JU ALBUQUERQUE, QUE ALTERA DISPOSITIVO DO PROJETO DE LEI COMPLEMENTAR Nº 691, DE AUTORIA DO EXECUTIVO, QUE INSTITUI O PROGRAMA DE RECUPERAÇÃO FISCAL-REFIS A SER REALIZADO NO EXERCÍCIO DE 2026 PELO MUNICÍPIO DE ITUPEVA E DÁ OUTRAS PROVIDÊNCIAS DE NATUREZA ESPECÍFICA",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 299,
+      "data_sessao": "20/10/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/299_ata_sessao",
+      "item": 5,
+      "item_na_ata": "QUINTO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO COM REDAÇÃO FINAL AO PROJETO DE LEI COMPLEMENTAR Nº 691, DE AUTORIA DO EXECUTIVO, QUE INSTITUI O PROGRAMA DE RECUPERAÇÃO FISCAL - REFIS A SER REALIZADO NO EXERCÍCIO DE 2026 PELO MUNICÍPIO DE ITUPEVA E DÁ OUTRAS PROVIDÊNCIAS DE NATUREZA ESPECÍFICA",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 12 (DOZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data_sessao": "22/09/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao",
+      "item": 1,
+      "item_na_ata": "PRIMEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO SO PROJETO DE LEI COMPLEMENTAR Nº 686, DE AUTORIA DO EXECUTIVO, QUE CRIA FUNÇÕES DE CONFIANÇA NO QUADRO DE PESSOAL DA PREFEITURA MUNICIPAL DE ITUPEVA E DÁ OUTRAS PROVIDÊNCIAS",
+      "voto": "REJEITO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "REJEITADO POR 08 (OITO) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data_sessao": "22/09/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao",
+      "item": 2,
+      "item_na_ata": "SEGUNDO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE LEI COMPLEMENTAR Nº 688, DE AUTORIA DO EXECUTIVO, QUE AUTORIZA A DESAFETAÇÃO DA ÁREA QUE ESPECIFICA, OBJETIVANDO A CONSTRUÇÃO DE UNIDADE ESCOLAR NO MUNICÍPIO DE ITUPEVA E DÁ OUTRAS PROVIDÊNCIAS",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 11 (ONZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data_sessao": "22/09/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao",
+      "item": 3,
+      "item_na_ata": "TECEIRO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE LEI Nº 1.857, DE AUTORIA DO EXECUTIVO, QUE AUTORIZA A ABERTURA DE CRÉDITO ADICIONAL ESPECIAL NO ORÇAMENTO VIGENTE E DÁ OUTRAS PROVIDÊNCIAS",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 11 (ONZE) VOTOS"
+    },
+    {
+      "cod_sessao_plen": 297,
+      "data_sessao": "22/09/2026",
+      "fonte": "http://sapl.itupeva.sp.leg.br/sapl/sapl_documentos/ata_sessao/297_ata_sessao",
+      "item": 4,
+      "item_na_ata": "QUARTO",
+      "materia": "TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE LEI COMPLEMENTAR Nº 689, DE AUTORIA DO EXECUTIVO, QUE ALTERA, ACRESCENTA E REVOGA DISPOSITIVOS DA LEI COMPLEMENTAR Nº 551, DE 19 DE JUNHO DE 2024, QUE DISPÕE SOBRE A REORGANIZAÇÃO DA ESTRUTURA ADMINISTRATIVA DA ADMINISTRAÇÃO PÚBLICA DO PODER EXECUTIVO DO MUNICÍPIO DE ITUPEVA, DOS ÓRGÃOS DA PREFEITURA MUNICIPAL E DO QUADRO DE CARGOS DE PROVIMENTO EM ",
+      "voto": "APROVO",
+      "nome_na_ata": "GELZILEIDE DE ARAUJO MOURA",
+      "resultado": "APROVADO POR UNANIMIDADE DE 11 (ONZE) VOTOS"
+    }
+  ],
+  "calculos_do_radar": {
+    "sessoes_analisadas": 6,
+    "sessoes_deliberativas": 5,
+    "sessoes_com_presenca": 5,
+    "percentual_presenca": 100.0,
+    "criterio_presenca": "Nome na 'Lista de Presença na Sessão' do SAPL, só em sessões ordinárias e extraordinárias.",
+    "indicacoes": 13,
+    "requerimentos": 10,
+    "votos_nominais": 18,
+    "nota": "Contagens feitas pelo Radar a partir das fontes acima; não são números oficiais da Câmara."
+  },
+  "alertas": []
+}

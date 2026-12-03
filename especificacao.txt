@@ -1,0 +1,39 @@
+Especificação de Projeto: Radar Legislativo de Itupeva (SP)
+Esta especificação foi elaborada com base no guia do Radar Hortolândia (https://radarptlandia.org/), adaptada especificamente para o município de Itupeva/SP e visando o desenvolvimento via Claude Code (CLI) no VS Code conectado ao GitHub.
+
+1. Visão Geral do Projeto
+Nome Sugerido: Radar Itupeva (radaritupeva.org ou subdomínio gratuito no GitHub Pages)
+Objetivo: Criar uma aplicação web estática e automatizada que coleta, organiza e exibe dados oficiais do trabalho dos vereadores da Câmara Municipal de Itupeva/SP, permitindo ao cidadão acompanhar presenças, propostas e demandas por bairro de forma imparcial e transparente.
+Público-Alvo: Moradores de Itupeva/SP, acessando prioritariamente via dispositivo móvel.
+
+2. Requisitos Funcionais
+Raspagem & Coleta Automática de Dados (Scraper/Bot):
+Identificar e extrair dados do sistema de consulta do processo legislativo da Câmara Municipal de Itupeva (ex.: SAPL ou portal de transparência).
+
+Coletar:
+Lista de vereadores atuais.
+Histórico de presença em sessões.
+Proposituras/Matérias (indicações, requerimentos, moções, projetos de lei).
+Votações nominais (quando disponíveis).
+Validação Anti-falhas: Se a coleta diária vier incompleta ou corrompida, a execução deve falhar de forma segura sem republicar a versão quebrada.
+Categorização Simplificada de Propostas:
+Classificar proposições em grupos compreensíveis para o público geral:
+Melhorias nos Bairros: Obras, manutenção, iluminação, asfaltamento (Indicações).
+Perguntas e Cobranças: Pedidos de informação à Prefeitura e órgãos públicos (Requerimentos).
+Homenagens: Moções de congratulação, moções de pesar, nomes de vias/próprios públicos, datas comemorativas.
+Projetos de Lei: Propostas legislativas efetivas.
+Outros: Matérias administrativas/diversas.
+Busca Cruzada por Bairro e Problemas Recorrentes:
+Campo de busca por nome de bairro ou rua.
+Agrupamento de pedidos repetidos para a mesma localização/tema ao longo do tempo.
+Nota explicativa obrigatória: Avisar explicitamente no site que pedidos repetidos não provam que a Prefeitura ignorou o problema.
+Transparência & Links para Fonte Oficial:
+Cada dado ou número exibido deve obrigatoriamente conter um link direto para a proposição/registro oficial no site da Câmara.
+Indicar claramente quais valores são contas/estimativas próprias.
+Disponibilizar canal de contato oficial para correção rápida de erros.
+
+3. Arquitetura Técnica & Stack
+Front-end: HTML, CSS (Tailwind CSS ou CSS puro para leveza) e JavaScript Vanilla / React estático.
+Automação & CI/CD: GitHub Actions rodando diariamente de madrugada (coleta, atualização dos dados JSON e build do site estático).
+Hospedagem: GitHub Pages.
+Ferramenta de Desenvolvimento: Claude Code executando dentro do VS Code.

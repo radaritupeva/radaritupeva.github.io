@@ -1,0 +1,122 @@
+# Coleta diária dos dados da Câmara de Itupeva e publicação do site no GitHub Pages.
+#
+# Etapas: testes → coleta → validação da estrutura → auditoria contra o portal →
+# grava o JSON no repositório → publica. Se qualquer etapa falhar, as seguintes não
+# rodam e o GitHub Pages continua servindo a última versão publicada.
+#
+# Antes da primeira execução: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+
+name: Coletar dados e publicar o site
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # 03h17 em Brasília (UTC-3), todos os dias. Minuto quebrado para evitar a fila da hora cheia.
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: "Publicar mesmo com queda brusca no número de vereadores, sessões ou matérias (use só se a queda for esperada)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Nunca duas coletas ao mesmo tempo, e uma publicação em andamento não é interrompida.
+concurrency:
+  group: coleta-e-publicacao
+  cancel-in-progress: false
+
+env:
+  SESSOES: "6" # quantas sessões recentes entram no site
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  coletar:
+    name: Coletar, validar e auditar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # gravar o JSON novo no repositório
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: python -m pip install -r requirements.txt
+
+      - name: Rodar os testes
+        run: python -m unittest discover -s tests -v
+
+      # Falha (código 1) se o portal estiver fora do ar, se a leitura das atas vier
+      # inconsistente ou se os números caírem bruscamente em relação ao JSON publicado.
+      # Nesses casos o arquivo site/dados/radar.json não é alterado.
+      - name: Coletar os dados da Câmara
+        env:
+          FORCAR: ${{ inputs.forcar }}
+        run: |
+          extra=""
+          if [ "$FORCAR" = "true" ]; then extra="--forcar"; fi
+          python scraper/gerar_dados_site.py --sessoes "$SESSOES" $extra
+
+      # Estrutura vazia ou incompleta, ou dado sem link da fonte oficial: cancela o deploy.
+      - name: Validar a estrutura dos dados
+        run: python scraper/validar_dados.py
+
+      # Recontagem independente contra o portal (usa as páginas que a coleta acabou de baixar).
+      # Divergência sem explicação cancela o deploy; pendências não.
+      - name: Auditar os dados contra o portal
+        run: python auditoria/auditar_dados.py --usar-cache
+
+      - name: Publicar o relatório da auditoria no resumo da execução
+        if: always()
+        run: |
+          if [ -f auditoria/relatorio.md ]; then cat auditoria/relatorio.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Guardar o relatório da auditoria
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-auditoria
+          path: auditoria/relatorio.md
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Gravar os dados novos no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/dados/radar.json
+          if git diff --cached --quiet; then
+            echo "Dados sem mudança."
+          else
+            git commit -m "dados: coleta de $(date -u +%Y-%m-%d)"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+
+      - name: Preparar o site para o GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publicar:
+    name: Publicar no GitHub Pages
+    needs: coletar # só roda se a coleta inteira deu certo
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - name: Publicar
+        id: publicacao
+        uses: actions/deploy-pages@v4

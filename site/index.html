@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radar Itupeva: o que fazem os vereadores, com dados oficiais</title>
+  <meta name="description" content="Presença, propostas e votos dos vereadores de Itupeva/SP, com link para a fonte oficial da Câmara em cada dado.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="largura">
+      <a class="marca" href="#/">Radar Itupeva</a>
+      <nav aria-label="Principal">
+        <ul class="menu">
+          <li><a href="#/" data-rota="vereadores">Vereadores</a></li>
+          <li><a href="#/sessoes" data-rota="sessoes">Sessões</a></li>
+          <li><a href="#/bairros" data-rota="bairros">Bairros</a></li>
+          <li><a href="#/busca" data-rota="busca">Buscar</a></li>
+          <li><a href="#/sobre" data-rota="sobre">Sobre</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div id="faixa-teste" class="faixa" hidden></div>
+
+  <main id="conteudo" class="largura" tabindex="-1">
+    <p class="carregando">Carregando dados…</p>
+    <noscript><p>Este site precisa de JavaScript para mostrar os dados.</p></noscript>
+  </main>
+
+  <footer class="rodape">
+    <div class="largura">
+      <p><strong>Projeto independente</strong>, sem vínculo com a Câmara Municipal de Itupeva.
+        Todos os dados vêm do <a href="http://sapl.itupeva.sp.leg.br/sapl" target="_blank" rel="noopener">sistema oficial da Câmara</a>.</p>
+      <p id="rodape-atualizacao"></p>
+      <p><a href="#/sobre">Como os dados são obtidos e como corrigir um erro</a></p>
+    </div>
+  </footer>
+</body>
+</html>

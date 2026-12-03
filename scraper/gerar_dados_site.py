@@ -1,0 +1,300 @@
+"""Gera site/dados/radar.json com os dados de TODOS os vereadores ativos.
+
+Lê as fontes uma vez só (lista de parlamentares, sessões e atas), liga cada nome
+encontrado a um vereador e classifica cada matéria com classificacao.classificar,
+a mesma função para todos.
+
+Uso:
+    python scraper/gerar_dados_site.py --sessoes 6
+
+Falha sem gravar nada se os dados vierem incompletos ou inconsistentes.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import json
+import re
+import sys
+import urllib.error
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import poc_vereador as sapl  # noqa: E402
+from classificacao import GRUPOS, TIPOS, classificar, regras_para_json, tipo_da_materia  # noqa: E402
+import locais  # noqa: E402
+from materias import materia_do_item, nome_do_autor, separar_autor_adentrado, tipo_de_autor  # noqa: E402
+
+SAIDA = sapl.RAIZ / "site" / "dados" / "radar.json"
+MAX_SEM_VINCULO = 0.05  # acima disso (votos ou autorias) a leitura das atas está suspeita
+
+
+def titulo_materia(texto_na_ata: str) -> str | None:
+    """Trecho 'PROJETO DE ... Nº X' da descrição, para servir de título. O texto completo também vai no JSON."""
+    m = re.search(r"(PROJETO DE [A-ZÀ-Ü ]+?N[º°O.]*\s*[\d.]+(?:/\d{4})?)", texto_na_ata)
+    return m.group(1).strip() if m else None
+
+
+class Materias:
+    """Junta as matérias de todas as sessões; a mesma matéria em sessões diferentes vira uma só."""
+
+    def __init__(self, dono, alertas):
+        self.por_chave: dict[str, dict] = {}
+        self.dono = dono
+        self.alertas = alertas
+        self.com_autor_vereador = 0
+        self.sem_vinculo = 0
+
+    def adicionar(self, chave, tipo, titulo, texto, autor_na_ata, tipo_autor, ocorrencia, extra=None):
+        m = self.por_chave.get(chave)
+        if m is None:
+            vereador = None
+            if tipo_autor == "vereador":
+                self.com_autor_vereador += 1
+                vereador = self.dono(nome_do_autor(autor_na_ata))
+                if vereador is None:
+                    self.sem_vinculo += 1
+                    self.alertas.append(f"Autor sem vínculo com vereador: '{autor_na_ata}' em {titulo}")
+            grupo, regra = classificar(tipo, texto)  # mesma função para toda matéria, de qualquer autor
+            m = self.por_chave[chave] = {
+                "id": chave, "tipo": tipo, "tipo_nome": TIPOS[tipo], "titulo": titulo, "texto": texto,
+                "autor_na_ata": autor_na_ata, "tipo_de_autor": tipo_autor, "vereador": vereador,
+                "grupo": grupo, "regra": regra, "ocorrencias": [], **(extra or {}),
+            }
+        repetida = [o for o in m["ocorrencias"]
+                    if o["sessao"] == ocorrencia["sessao"] and o["etapa"] == ocorrencia["etapa"]]
+        if repetida and ocorrencia["etapa"] == "Ordem do Dia":
+            self.alertas.append(f"Sessão {ocorrencia['sessao']}: '{titulo}' aparece em mais de um item da "
+                                f"Ordem do Dia com a mesma identificação ({chave}). Conferir a ata.")
+        if ocorrencia not in m["ocorrencias"]:
+            m["ocorrencias"].append(ocorrencia)
+        return m
+
+
+def gerar(n_sessoes: int) -> dict:
+    c = sapl.Cliente(usar_cache=True)
+    ativos = [p for p in sapl.listar_parlamentares(c) if p.ativo]
+    for p in ativos:
+        sapl.completar_parlamentar(c, p)
+    nomes_conhecidos = [n for p in ativos for n in (p.nome, p.nome_completo) if n]
+
+    alertas: list[str] = []
+    donos: dict[str, int | None] = {}
+
+    def dono(nome_na_fonte: str) -> int | None:
+        if nome_na_fonte not in donos:
+            achados = [p for p in ativos if sapl.casa_nome(nome_na_fonte, p)]
+            if len(achados) > 1:
+                alertas.append(f"Nome ambíguo, não atribuído: '{nome_na_fonte}'")
+            donos[nome_na_fonte] = achados[0].cod if len(achados) == 1 else None
+        return donos[nome_na_fonte]
+
+    sessoes: list[sapl.Sessao] = []
+    for data in sapl.listar_datas_sessoes(c):
+        for s in sapl.sessoes_na_data(c, data):
+            sapl.detalhar_sessao(c, s)
+            sessoes.append(s)
+        if len(sessoes) >= n_sessoes:
+            break
+    sessoes = sessoes[:n_sessoes]
+    if not sessoes:
+        raise sapl.ColetaInvalida("nenhuma sessão coletada")
+
+    out_sessoes, votacoes = [], []
+    materias = Materias(dono, alertas)
+    votos_total = votos_sem_vinculo = 0
+
+    for s in sessoes:
+        deliberativa = sapl.norm(s.tipo) in sapl.TIPOS_DELIBERATIVOS
+        presentes_sapl = []
+        for x in s.presentes:
+            cod = dono(x.split("/")[0])
+            if cod is None:
+                alertas.append(f"Sessão {s.cod}: '{x}' na lista de presença sem vínculo com vereador ativo")
+            else:
+                presentes_sapl.append(cod)
+        if s.presentes and not presentes_sapl:
+            raise sapl.ColetaInvalida(f"sessão {s.cod}: nenhum nome da lista de presença foi reconhecido")
+        sessao = {
+            "cod": s.cod, "data": s.data, "tipo": s.tipo, "deliberativa": deliberativa,
+            "titulo_sapl": s.titulo, "fonte": s.url, "ata": s.ata_url,
+            # Critério de presença: chamada nominal da Ordem do Dia, na ata. Sem chamada, vale a lista do SAPL.
+            "presentes": presentes_sapl, "presenca_fonte": "sapl", "presentes_sapl": presentes_sapl,
+        }
+        out_sessoes.append(sessao)
+        t = sapl.texto_da_ata(c, s.ata_url) if s.ata_url else ""
+        if not s.ata_url:
+            alertas.append(f"Sessão {s.cod} ({s.data}) sem ata publicada.")
+        elif len(t) < 500:
+            alertas.append(f"Ata da sessão {s.cod} sem texto extraível: {s.ata_url}")
+        a = sapl.analisar_ata(t) if len(t) >= 500 else None
+
+        if deliberativa:
+            chamada = a["chamada"] if a else None
+            if not chamada:
+                alertas.append(f"Sessão {s.cod} ({s.data}): ata sem chamada nominal; presença pela lista do SAPL.")
+            else:
+                presentes = []
+                for e in chamada:
+                    cod = dono(e["nome_na_ata"])
+                    if cod is None:
+                        alertas.append(f"Sessão {s.cod}: '{e['nome_na_ata']}' na chamada sem vínculo com vereador ativo")
+                    elif e["marca"] == "PRESENTE" and cod not in presentes:
+                        presentes.append(cod)
+                reconhecidos = {dono(e["nome_na_ata"]) for e in chamada} - {None}
+                if len(reconhecidos) < len(ativos):
+                    raise sapl.ColetaInvalida(
+                        f"sessão {s.cod}: a chamada da ata tem {len(reconhecidos)} de {len(ativos)} vereadores reconhecidos")
+                sessao["presentes"], sessao["presenca_fonte"] = presentes, "ata"
+                difere = set(presentes) ^ set(presentes_sapl)
+                if difere:
+                    alertas.append(f"Sessão {s.cod} ({s.data}): chamada da ata e lista do SAPL diferem para "
+                                   f"{', '.join(p.nome for p in ativos if p.cod in difere)}; vale a chamada da ata.")
+        if a is None:
+            continue
+        oc = lambda etapa, resultado=None, item=None: {  # noqa: E731
+            "sessao": s.cod, "fonte": s.ata_url, "etapa": etapa, "resultado": resultado, "item": item}
+
+        # Indicações: cada leitura é um pedido; não há como saber se duas leituras são o mesmo pedido.
+        pedidos_no_grupo = Counter((i["autor_na_ata"], tuple(i["numeros_do_grupo"])) for i in a["indicacoes"])
+        for (autor, nums), qtd in pedidos_no_grupo.items():
+            if qtd != len(nums):
+                faixa = f"{nums[0]} a {nums[-1]}" if nums else "sem número"
+                alertas.append(f"Sessão {s.cod} ({s.data}): indicações {faixa} de {autor}: a ata anuncia "
+                               f"{len(nums)} números e traz {qtd} pedidos. O número de cada pedido fica em branco.")
+        for k, i in enumerate(a["indicacoes"]):
+            nums = i["numeros_do_grupo"]
+            qtd = pedidos_no_grupo[(i["autor_na_ata"], tuple(nums))]
+            materias.adicionar(
+                f"INDICACAO|{s.cod}|{k}", "INDICACAO", "Indicação", i["texto"], i["autor_na_ata"], "vereador",
+                oc("Leitura das indicações"),
+                {"numero": i["numero"], "numeros_do_grupo": nums,
+                 "numero_inferido": i["numero_inferido_pela_ordem"] and len(nums) > 1,
+                 "faixa_diverge": {"numeros": len(nums), "pedidos": qtd} if qtd != len(nums) else None})
+
+        for r in a["requerimentos"]:
+            coletiva = tipo_de_autor(r["autor_na_ata"]) == "coletiva"
+            materias.adicionar(
+                f"REQUERIMENTO|{r['numero']}", "REQUERIMENTO", f"Requerimento nº {r['numero']}", r["ementa"],
+                r["autor_na_ata"], "coletiva" if coletiva else "vereador", oc("Requerimentos", r["resultado"]),
+                {"numero": r["numero"]})
+
+        for ad in a["adentrados"]:
+            autor, ementa = separar_autor_adentrado(ad["resto"], nomes_conhecidos)
+            tipo_autor = tipo_de_autor(autor) if autor else "nao_informado"
+            if autor is None and sapl.norm(ad["resto"]).startswith("VEREADOR"):
+                alertas.append(f"Projeto protocolado com autor não reconhecido: {ad['materia']} {ad['resto'][:60]}")
+            m = materia_do_item(ad["materia"])
+            materias.adicionar(
+                m["chave"] if m else ad["materia"], tipo_da_materia(ad["materia"]), ad["materia"],
+                f"{ad['materia']}: {ementa}", autor, tipo_autor, oc("Projetos protocolados"),
+                {"protocolo": ad["protocolo"]})
+
+        for item in a["ordem_do_dia"]:
+            m = materia_do_item(item["descricao"])
+            materia_id = None
+            if m:
+                materia_id = materias.adicionar(
+                    m["chave"], m["tipo"], m["titulo"], m["texto"], m["autor_na_ata"], m["tipo_de_autor"],
+                    oc("Ordem do Dia", item["resultado"], item["posicao"]))["id"]
+            else:
+                alertas.append(f"Sessão {s.cod}, item {item['posicao']}: matéria não identificada")
+            if not item["votacao_nominal"]:
+                continue
+            votos = []
+            for v in item["votacao_nominal"]:
+                cod = dono(v["nome_na_ata"])
+                votos_total += 1
+                if cod is None:
+                    votos_sem_vinculo += 1
+                    alertas.append(f"Sessão {s.cod}, item {item['posicao']}: voto de '{v['nome_na_ata']}' sem vínculo")
+                votos.append({"vereador": cod, "nome_na_ata": v["nome_na_ata"],
+                              "partido_na_ata": v["partido_na_ata"], "voto": v["voto"]})
+            votacoes.append({
+                "sessao": s.cod, "fonte": s.ata_url, "item": item["posicao"], "item_na_ata": item["ordem"],
+                "materia": materia_id, "titulo": titulo_materia(item["descricao"]),
+                "texto_na_ata": item["descricao"], "resultado": item["resultado"], "votos": votos,
+            })
+
+    if votos_total and votos_sem_vinculo / votos_total > MAX_SEM_VINCULO:
+        raise sapl.ColetaInvalida(f"{votos_sem_vinculo} de {votos_total} votos sem vínculo com vereador")
+    if materias.com_autor_vereador and materias.sem_vinculo / materias.com_autor_vereador > MAX_SEM_VINCULO:
+        raise sapl.ColetaInvalida(
+            f"{materias.sem_vinculo} de {materias.com_autor_vereador} matérias sem vínculo com o vereador autor")
+
+    lista_materias = list(materias.por_chave.values())
+    # Cálculo do Radar: locais, temas e pedidos repetidos (regras em scraper/locais.py).
+    cruzamento = locais.anotar(lista_materias, {s["cod"]: s["data"] for s in out_sessoes})
+
+    datas = sorted(datetime.strptime(s["data"], "%d/%m/%Y") for s in out_sessoes)
+    return {
+        "gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "versao_de_teste": True,
+        "periodo": {"inicio": datas[0].strftime("%d/%m/%Y"), "fim": datas[-1].strftime("%d/%m/%Y")},
+        "fonte_base": sapl.BASE,
+        "grupos": GRUPOS,
+        "regras": regras_para_json(),
+        "vereadores": [
+            {"cod": p.cod, "nome": p.nome, "nome_completo": p.nome_completo, "partido": p.partido, "fonte": p.url}
+            for p in sorted(ativos, key=lambda p: sapl.norm(p.nome))
+        ],
+        "sessoes": out_sessoes,
+        "materias": lista_materias,
+        "votacoes": votacoes,
+        "locais": cruzamento["locais"],
+        "temas": cruzamento["temas"],
+        "recorrencias": cruzamento["recorrencias"],
+        "alertas": alertas,
+    }
+
+
+def validar_contra_anterior(novo: dict, forcar: bool) -> None:
+    """Uma queda brusca em relação à versão publicada indica falha na coleta."""
+    if forcar or not SAIDA.exists():
+        return
+    antigo = json.loads(SAIDA.read_text(encoding="utf-8"))
+    for chave in ("vereadores", "sessoes", "materias"):
+        if len(novo[chave]) < 0.8 * len(antigo.get(chave, [])):
+            raise sapl.ColetaInvalida(
+                f"'{chave}' caiu de {len(antigo[chave])} para {len(novo[chave])}; use --forcar se for esperado"
+            )
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Gera os dados do site.")
+    ap.add_argument("--sessoes", type=int, default=6, help="quantas sessões recentes incluir")
+    ap.add_argument("--forcar", action="store_true", help="ignora a comparação com a versão anterior")
+    args = ap.parse_args()
+    try:
+        dados = gerar(args.sessoes)
+        validar_contra_anterior(dados, args.forcar)
+    except (sapl.ColetaInvalida, urllib.error.URLError) as e:
+        print(f"ERRO: coleta inválida, site/dados/radar.json NÃO foi alterado. {e}", file=sys.stderr)
+        return 1
+
+    SAIDA.parent.mkdir(parents=True, exist_ok=True)
+    tmp = SAIDA.with_suffix(".tmp")
+    tmp.write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    tmp.replace(SAIDA)
+
+    por_grupo = {g["id"]: 0 for g in GRUPOS}
+    for m in dados["materias"]:
+        por_grupo[m["grupo"]] += 1
+    print(f"{len(dados['vereadores'])} vereadores, {len(dados['sessoes'])} sessões "
+          f"({dados['periodo']['inicio']} a {dados['periodo']['fim']}), {len(dados['materias'])} matérias "
+          f"{por_grupo}, {len(dados['votacoes'])} votações nominais, {len(dados['alertas'])} alertas")
+    sem_local = sum(1 for m in dados["materias"] if m["tipo"] in locais.TIPOS_DE_PEDIDO and not m["locais"])
+    print(f"{len(dados['locais'])} locais, {len(dados['recorrencias'])} pedidos repetidos "
+          f"(local + tema), {sem_local} pedidos sem local reconhecido")
+    no_github = os.environ.get("GITHUB_ACTIONS") == "true"
+    for a in dados["alertas"]:
+        # No GitHub Actions o alerta vira um aviso visível no resumo da execução.
+        print(f"::warning title=Alerta da coleta::{a}" if no_github else f"  alerta: {a}")
+    print(f"gravado em {SAIDA} ({SAIDA.stat().st_size // 1024} KB)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
