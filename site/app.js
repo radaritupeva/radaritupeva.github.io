@@ -1090,8 +1090,7 @@ async function iniciar() {
 
   if (D.versao_de_teste) {
     const faixa = document.getElementById("faixa-teste");
-    faixa.append(h("p", {}, h("strong", {}, "Versão de teste: "),
-      `dados de ${D.sessoes.length} sessões, de ${D.periodo.inicio} a ${D.periodo.fim}. Ainda não cobre o mandato inteiro.`));
+    faixa.append(h("p", {}, `Dados de ${D.sessoes.length} sessões, de ${D.periodo.inicio} a ${D.periodo.fim}.`));
     faixa.hidden = false;
   }
   const gerado = new Date(D.gerado_em);
