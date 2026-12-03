@@ -90,7 +90,10 @@ No terminal do Windows, defina `PYTHONIOENCODING=utf-8` para ver os acentos corr
 - Texto vindo das fontes entra sempre via `textContent` (função `h()` em `app.js`), nunca como HTML.
 - Contagens são feitas no navegador e rotuladas como "contagem do Radar". Presença só conta sessões ordinárias e extraordinárias; votos "(AUSENTE)" não contam como voto dado.
 - **Critério de presença (decidido):** vale o "(PRESENTE)" na chamada nominal do início da Ordem do Dia, registrada na ata. Sem chamada na ata, vale a lista do SAPL (`presenca_fonte`), com alerta. As diferenças entre as duas fontes aparecem na página da sessão.
-- Sem cores de julgamento (verde/vermelho), sem ordenação por desempenho: vereadores em ordem alfabética.
+- Sem cores de julgamento (verde/vermelho). A lista de vereadores abre em ordem alfabética; quem usa o site pode reordená-la por uma contagem do Radar (presença, propostas de cada grupo, votos), do maior para o menor, com empates em ordem alfabética. Rótulos descritivos ("Sessões com presença (maior número primeiro)"), nunca "quem mais faltou" nem destaque de primeiro ou último colocado; a tela explica que ordenar não é avaliar desempenho.
+- Cores dos 5 grupos: paleta categórica fixa por grupo, validada para daltonismo, sem verde nem vermelho (`.g-<grupo>` em `estilo.css`). Gráfico sempre com legenda de nomes e contagens.
+- Subsídio: cópia da página oficial "Subsídios de Vereadores e Presidente" (`scraper/subsidios.py`), sem contador, sem estimativa e sem cálculo de reajuste. Se a página falhar, mantém o valor anterior com alerta.
+- Não há botão para cobrar o vereador nem mensagem pronta (decisão de dezembro de 2026: uma mensagem pronta afirmaria que o problema continua, o que o princípio 5 manda não presumir).
 - O canal de correções fica em `CONTATO_CORRECOES`, no topo de `app.js`.
 
 ## Classificação das matérias
@@ -114,6 +117,7 @@ No terminal do Windows, defina `PYTHONIOENCODING=utf-8` para ver os acentos corr
 
 ## Fontes de dados (resumo)
 
+- Subsídio: `https://www.itupeva.sp.leg.br/subsidios.php` (lista de ano e valor; em dezembro de 2026, só chegava a 2023). O portal da transparência da Câmara exige navegação interativa e não é lido pelo robô.
 - SAPL 2.x em `http://sapl.itupeva.sp.leg.br/sapl`, **sem API REST**. O HTTPS tem certificado não confiável; use o HTTP que o próprio portal publica. Não desative a verificação de certificado.
 - Presença: chamada nominal na ata (critério do projeto) e lista em HTML por sessão no SAPL (segunda fonte). Propostas e votos atuais: só no texto das atas em PDF.
 - A pesquisa de matérias do SAPL está fora do ar (503) e o cadastro de matérias parou em 2021.

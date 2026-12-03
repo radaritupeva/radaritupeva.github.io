@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poc_vereador as sapl  # noqa: E402
 from classificacao import GRUPOS, TIPOS, classificar, regras_para_json, tipo_da_materia  # noqa: E402
 import locais  # noqa: E402
+import subsidios  # noqa: E402
 from materias import (materia_do_item, nome_do_autor, separar_autor_adentrado, separar_coautores,  # noqa: E402
                       tipo_de_autor)
 
@@ -242,6 +243,10 @@ def gerar(n_sessoes: int = 6, desde: str | None = None) -> dict:
     # Cálculo do Radar: locais, temas e pedidos repetidos (regras em scraper/locais.py).
     cruzamento = locais.anotar(lista_materias, {s["cod"]: s["data"] for s in out_sessoes})
 
+    # Subsídio: cópia da tabela publicada pela Câmara, lida sem cache (a página pode mudar).
+    anterior = json.loads(SAIDA.read_text(encoding="utf-8")).get("subsidio") if SAIDA.exists() else None
+    subsidio = subsidios.coletar(sapl.Cliente(usar_cache=False), anterior, alertas)
+
     datas = sorted(datetime.strptime(s["data"], "%d/%m/%Y") for s in out_sessoes)
     return {
         "gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -260,6 +265,7 @@ def gerar(n_sessoes: int = 6, desde: str | None = None) -> dict:
         "locais": cruzamento["locais"],
         "temas": cruzamento["temas"],
         "recorrencias": cruzamento["recorrencias"],
+        "subsidio": subsidio,
         "alertas": alertas,
     }
 

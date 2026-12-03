@@ -14,6 +14,7 @@ Projeto independente, sem vínculo com a Câmara, com a Prefeitura ou com partid
 | `scraper/locais.py` | Bairros, ruas e temas citados em cada matéria; cruzamento de pedidos repetidos |
 | `scraper/gerar_dados_site.py` | Gera `site/dados/radar.json` |
 | `scraper/validar_dados.py` | Confere a estrutura do JSON antes da publicação |
+| `scraper/subsidios.py` | Lê a página oficial de subsídios dos vereadores |
 | `site/` | O site (HTML, CSS e JavaScript, sem dependências) |
 | `tests/` | Testes da coleta, da classificação, da busca por bairro e da auditoria |
 | `.github/workflows/deploy.yml` | Coleta diária e publicação no GitHub Pages |
@@ -42,6 +43,16 @@ Conta como presente o vereador marcado "(PRESENTE)" na chamada nominal feita no 
 - Se a ata não tiver essa chamada, vale a lista de presença publicada na página da sessão no SAPL. O JSON registra a fonte usada em `presenca_fonte` (`ata` ou `sapl`) e o robô emite um alerta.
 - A lista do SAPL também é guardada (`presentes_sapl`). Quando ela difere da chamada, a página da sessão mostra a diferença e o robô emite um alerta. Exemplo: em 06/10/2026, Ezequiel Alves de Oliveira consta na lista do SAPL, mas aparece como "(AUSENTE)" na chamada.
 - Só contam as sessões ordinárias e extraordinárias. Audiências públicas aparecem no site, com a lista do SAPL, mas ficam fora da contagem.
+
+## Página inicial e painéis
+
+A página inicial reúne, nesta ordem: totais do período, busca por bairro com os temas e bairros mais citados, pedidos repetidos (com o aviso obrigatório), a divisão das propostas dos vereadores nos 5 grupos, o subsídio publicado pela Câmara, a lista de vereadores e um resumo de onde vêm os números. Toda contagem é do Radar e vem rotulada assim. O subsídio é a exceção: é o valor oficial, copiado da página da Câmara, com o ano e o link.
+
+- **Lista de vereadores.** Abre em ordem alfabética. Pode ser filtrada por nome ou partido e reordenada por uma contagem (sessões com presença, propostas de cada grupo, votos nominais dados), do maior número para o menor, com empates em ordem alfabética. A tela explica que ordenar não é avaliar desempenho. Não há cores de "bom" ou "ruim".
+- **Cores dos grupos.** Cada grupo tem sempre a mesma cor, de uma paleta sem verde nem vermelho e conferida quanto a daltonismo. O gráfico traz legenda com nome e quantidade de cada grupo.
+- **Subsídio.** Cópia da página oficial "Subsídios de Vereadores e Presidente" (`scraper/subsidios.py`), com o ano de cada valor e o link. O site mostra o ano mais recente publicado e avisa quando a página não traz os anos seguintes. Não há contador nem estimativa. Se a página falhar, o robô mantém o último valor lido e emite alerta.
+- **Página do vereador.** Medidor de presença, divisão das propostas nos 5 grupos e filtro de votos por tipo (todos, não votou "aprovo", aprovou, rejeitou, absteve-se, ausente).
+- **Bairros.** Filtro por tema, com o número de pedidos de cada tema.
 
 ## Publicação automática
 

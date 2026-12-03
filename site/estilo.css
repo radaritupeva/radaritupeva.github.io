@@ -41,9 +41,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .topo { border-bottom: 1px solid var(--borda); background: #fff; }
 .topo .largura { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; padding-top: 8px; }
 .marca { font-weight: 700; font-size: 19px; color: var(--texto); text-decoration: none; }
+.topo nav { max-width: 100%; min-width: 0; overflow-x: auto; }
 .menu { list-style: none; display: flex; gap: 2px; margin: 0; padding: 0; overflow-x: auto; }
 .menu a {
-  display: inline-block; padding: 10px 10px; min-height: 44px;
+  display: inline-block; padding: 10px 8px; min-height: 44px;
   color: var(--texto-2); text-decoration: none; font-size: 16px; border-bottom: 3px solid transparent;
 }
 .menu a[aria-current="page"] { color: var(--texto); border-bottom-color: var(--texto); font-weight: 600; }
@@ -108,7 +109,7 @@ th { font-weight: 600; color: var(--texto-2); font-size: 14px; }
   padding: 10px 2px; min-height: 44px; border-bottom: 1px solid var(--borda);
   color: var(--texto); text-decoration: none; font-size: 16px;
 }
-.resumo-grupos a span { text-decoration: underline; text-decoration-color: var(--borda); text-underline-offset: 3px; }
+.resumo-grupos a .resumo-nome { flex: 1; text-decoration: underline; text-decoration-color: var(--borda); text-underline-offset: 3px; }
 .resumo-grupos strong { font-size: 18px; min-width: 2ch; text-align: right; }
 
 /* Grupos expansíveis */
@@ -173,11 +174,64 @@ a.botao { display: inline-block; text-decoration: none; }
 .linha-do-tempo p { margin: 0 0 4px; }
 details.grupo + details.grupo { margin-top: 10px; }
 
+/* Painéis da página inicial */
+.painel { border: 1px solid var(--borda); border-radius: var(--raio); padding: var(--espaco); margin: 20px 0; }
+.painel > h2 { margin-top: 0; }
+.painel h3 { margin-top: 18px; }
+.atualizado { font-size: 14px; color: var(--texto-2); margin: 0 0 12px; }
+.destaque { font-size: 34px; font-weight: 700; line-height: 1.15; margin: 4px 0 6px; }
+.destaque-sub { font-size: 17px; font-weight: 400; color: var(--texto-2); }
+.busca-linha .linha { display: flex; gap: 8px; }
+.busca-linha .campo { margin: 0; flex: 1; min-width: 0; }
+.botao.cheio { background: var(--link); color: #fff; border-color: var(--link); border-radius: 10px; padding: 0 18px; min-height: 48px; font-weight: 600; }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 6px 0 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 40px;
+  border: 1px solid var(--borda); border-radius: 999px; text-decoration: none; color: var(--texto); font-size: 15px;
+}
+.chip[aria-current] { border: 2px solid var(--texto); font-weight: 600; }
+.chip-n { background: var(--fundo-suave); border-radius: 999px; padding: 0 8px; font-size: 14px; color: var(--texto-2); }
+.filtros { display: grid; gap: 0 12px; }
+select.campo { background: #fff; color: var(--texto); }
+.filtro-votos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.botao[aria-pressed="true"] { background: var(--texto); color: #fff; border-color: var(--texto); }
+.botao:disabled { color: var(--texto-2); border-style: dashed; cursor: default; }
+
+/* Cores dos 5 grupos: paleta categórica validada (daltonismo e visão normal), sem verde nem vermelho.
+   Cada grupo tem sempre a mesma cor; a legenda e as contagens dão o nome e o número de cada parte. */
+.g-melhorias { --g: #257de0; --g-texto: #fff; }
+.g-perguntas { --g: #f47230; --g-texto: #1b1b1b; }
+.g-homenagens { --g: #00b894; --g-texto: #1b1b1b; }
+.g-leis { --g: #f2a600; --g-texto: #1b1b1b; }
+.g-outros { --g: #ee7fac; --g-texto: #1b1b1b; }
+.figura { margin: 8px 0; }
+.barra-seg { display: flex; gap: 2px; height: 28px; }
+.seg {
+  background: var(--g); color: var(--g-texto); border-radius: 4px; min-width: 4px;
+  display: flex; align-items: center; padding-left: 6px; font-size: 13px; font-weight: 600; overflow: hidden; white-space: nowrap;
+}
+.amostra { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--g); flex: none; }
+.legenda { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; font-size: 15px; }
+.legenda li { display: flex; align-items: center; gap: 8px; }
+.legenda-nome { flex: 1; }
+.legenda-valor { font-weight: 600; }
+.resumo-grupos a { gap: 10px; }
+
+/* Medidor de presença: cor neutra, sem escala de bom ou ruim */
+.medidor { height: 8px; background: #d6e6f9; border-radius: 999px; overflow: hidden; margin: 6px 0 8px; }
+.medidor-fill { display: block; height: 100%; background: #257de0; border-radius: 999px; }
+.numero .medidor { margin-bottom: 0; }
+
+@media (forced-colors: active) {
+  .seg, .amostra, .medidor-fill { forced-color-adjust: none; }
+}
+
 /* Rodapé */
 .rodape { border-top: 1px solid var(--borda); background: var(--fundo-suave); font-size: 15px; color: var(--texto-2); padding: 12px 0 24px; }
 .rodape p { margin: 8px 0; }
 
 @media (min-width: 640px) {
   .numeros { grid-template-columns: repeat(4, 1fr); }
+  .filtros { grid-template-columns: 3fr 2fr 4fr; align-items: end; }
   h1 { font-size: 30px; }
 }

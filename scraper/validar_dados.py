@@ -94,6 +94,11 @@ def validar(d: dict) -> list[str]:
         if any(x.get("vereador") is not None and x["vereador"] not in cods for x in vt.get("votos", [])):
             erros.append(f"{rot} com vereador desconhecido")
 
+    sub = d.get("subsidio")  # opcional: a coleta segue mesmo se a página do subsídio falhar
+    if sub is not None and (not _url(sub.get("fonte")) or not sub.get("valores")
+                            or any(not isinstance(x.get("ano"), int) or not x.get("valor") for x in sub["valores"])):
+        erros.append("subsídio sem link da fonte ou sem valores por ano")
+
     locais = {l.get("id") for l in d["locais"]}
     for r in d["recorrencias"]:
         if r.get("local") not in locais or not set(r.get("materias", [])) <= materias:
