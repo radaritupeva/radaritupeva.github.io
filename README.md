@@ -15,6 +15,7 @@ Projeto independente, sem vínculo com a Câmara, com a Prefeitura ou com partid
 | `scraper/gerar_dados_site.py` | Gera `site/dados/radar.json` |
 | `scraper/validar_dados.py` | Confere a estrutura do JSON antes da publicação |
 | `scraper/subsidios.py` | Lê a página oficial de subsídios dos vereadores |
+| `scraper/fotos.py` | Copia e reduz as fotos oficiais dos vereadores para `site/fotos/` |
 | `site/` | O site (HTML, CSS e JavaScript, sem dependências) |
 | `tests/` | Testes da coleta, da classificação, da busca por bairro e da auditoria |
 | `.github/workflows/deploy.yml` | Coleta diária e publicação no GitHub Pages |
@@ -46,10 +47,19 @@ Conta como presente o vereador marcado "(PRESENTE)" na chamada nominal feita no 
 
 ## Página inicial e painéis
 
-A página inicial reúne, nesta ordem: totais do período, busca por bairro com os temas e bairros mais citados, pedidos repetidos (com o aviso obrigatório), a divisão das propostas dos vereadores nos 5 grupos, o subsídio publicado pela Câmara, a lista de vereadores e um resumo de onde vêm os números. Toda contagem é do Radar e vem rotulada assim. O subsídio é a exceção: é o valor oficial, copiado da página da Câmara, com o ano e o link.
+A página inicial reúne, nesta ordem:
+
+1. **Pedidos que se repetem**: os seis grupos de pedidos com o mesmo local e o mesmo tema que têm mais pedidos, com o aviso obrigatório, quantos vereadores pediram e o intervalo de datas.
+2. **Os números do período**: bairros mais citados em botões, total de propostas dos vereadores, propostas por vereador (em ordem alfabética, com foto e barra), temas mais pedidos e bairros mais citados.
+3. **O que os vereadores propuseram**: barra com a divisão nos 5 grupos e um cartão por grupo, com o link "Ver todas" (`#/grupo/<id>`).
+4. **Os vereadores, um por um**: crachá com foto oficial, nome parlamentar e civil, partido, anel de presença, subsídio com o ano, votos nominais e propostas por grupo. No alto da seção, a proporção de votações nominais em que todos os que votaram votaram igual.
+5. **De onde vêm os números**: atalhos para a página Sobre.
+
+Os textos são descritivos: não afirmam que um problema continua, não há botão para cobrar vereadores e nenhum número tem cor de "bom" ou "ruim". Toda contagem é do Radar e vem rotulada como tal. O subsídio é a exceção: é o valor oficial, copiado da página da Câmara, com o ano e o link.
 
 - **Lista de vereadores.** Abre em ordem alfabética. Pode ser filtrada por nome ou partido e reordenada por uma contagem (sessões com presença, propostas de cada grupo, votos nominais dados), do maior número para o menor, com empates em ordem alfabética. A tela explica que ordenar não é avaliar desempenho. Não há cores de "bom" ou "ruim".
 - **Cores dos grupos.** Cada grupo tem sempre a mesma cor, de uma paleta sem verde nem vermelho e conferida quanto a daltonismo. O gráfico traz legenda com nome e quantidade de cada grupo.
+- **Fotos.** Foto oficial de cada vereador, copiada do SAPL pelo robô (`scraper/fotos.py`) e recortada em quadrado e reduzida para 192 × 192 pixels, porque o SAPL só responde por http e o site é servido por https. Cada crachá tem o link da foto original. Sem foto, o site mostra as iniciais.
 - **Subsídio.** Cópia da página oficial "Subsídios de Vereadores e Presidente" (`scraper/subsidios.py`), com o ano de cada valor e o link. O site mostra o ano mais recente publicado e avisa quando a página não traz os anos seguintes. Não há contador nem estimativa. Se a página falhar, o robô mantém o último valor lido e emite alerta.
 - **Página do vereador.** Medidor de presença, divisão das propostas nos 5 grupos e filtro de votos por tipo (todos, não votou "aprovo", aprovou, rejeitou, absteve-se, ausente).
 - **Bairros.** Filtro por tema, com o número de pedidos de cada tema.
@@ -62,7 +72,7 @@ O workflow `.github/workflows/deploy.yml` roda todos os dias às 03h17 (horário
 2. Coleta os dados da Câmara (`scraper/gerar_dados_site.py`). Falha se o portal estiver fora do ar, se a leitura das atas vier inconsistente ou se o número de vereadores, sessões ou matérias cair mais de 20% em relação ao JSON publicado.
 3. Confere a estrutura do JSON (`scraper/validar_dados.py`): listas vazias, menos de 9 vereadores ou dado sem link da fonte oficial cancelam a publicação.
 4. Audita os dados contra o portal (`auditoria/auditar_dados.py`). Divergência sem explicação cancela a publicação; pendências, não. O relatório aparece no resumo da execução.
-5. Grava o `site/dados/radar.json` novo no repositório.
+5. Grava o `site/dados/radar.json` novo e as fotos (`site/fotos/`) no repositório.
 6. Publica a pasta `site/` no GitHub Pages.
 
 Se qualquer etapa falhar, as seguintes não rodam e o site continua na última versão publicada. Os alertas da coleta aparecem como avisos na execução.

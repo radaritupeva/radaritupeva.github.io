@@ -176,39 +176,92 @@ function cardMateria(m, comAutor) {
       h("a", { href: `#/sobre/regra-${m.regra}` }, `regra ${m.regra}`), "."));
 }
 
-// ---------------------------------------------------------------- painéis (contagens do Radar)
+// ---------------------------------------------------------------- ícones (desenhos próprios, constantes do código)
+
+const ICONES = {
+  pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  pergunta: '<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9a2 2 0 1 1 2.8 1.8c-.6.3-.8.7-.8 1.2"/><path d="M12 14.5h.01"/>',
+  medalha: '<circle cx="12" cy="15" r="5"/><path d="M8.5 11 6 3h4l2 5 2-5h4l-2.5 8"/>',
+  documento: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h7"/>',
+  pontos: '<circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>',
+  iluminacao: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  pavimentacao: '<path d="M8 3 5 21M16 3l3 18M12 4v3M12 10v3M12 16v3"/>',
+  drenagem: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  limpeza: '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l7-7"/>',
+  transito: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+  transporte: '<rect x="5" y="3" width="14" height="14" rx="2"/><path d="M5 11h14M8 17v3M16 17v3"/>',
+  lazer: '<path d="M12 21v-6"/><path d="M12 3a5 5 0 0 0-5 5 4 4 0 0 0 1 7h8a4 4 0 0 0 1-7 5 5 0 0 0-5-5z"/>',
+  calcadas: '<circle cx="13" cy="4" r="1.6"/><path d="M11 21l2-6-3-3 1-4 4 3h3M9 12l-2 3"/>',
+  saude: '<path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/>',
+  educacao: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+  seguranca: '<path d="M12 3l8 3v6c0 4.5-3.5 8-8 9-4.5-1-8-4.5-8-9V6z"/>',
+  agua_esgoto: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 14a3 3 0 0 0 3 3"/>',
+};
+const ICONE_DO_GRUPO = { melhorias: "pin", perguntas: "pergunta", homenagens: "medalha", leis: "documento", outros: "pontos" };
+
+function icone(nome) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("aria-hidden", "true");
+  s.setAttribute("class", "icone");
+  s.innerHTML = ICONES[nome] || ICONES.pontos;  // só desenhos fixos deste arquivo, nunca texto vindo das fontes
+  return s;
+}
+
+// ---------------------------------------------------------------- peças visuais
 
 const TIPOS_DE_PEDIDO = ["INDICACAO", "REQUERIMENTO"];
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const pct = (x, total) => (total ? Math.round((100 * x) / total) : 0);
 /** Percentual para exibir: "menos de 1%" em vez de um 0% que esconderia itens existentes. */
 const pctTexto = (x, total) => (x > 0 && pct(x, total) === 0 ? "menos de 1%" : `${pct(x, total)}%`);
+const numBR = (n) => n.toLocaleString("pt-BR");
+const mesAno = (data) => { const [, m, a] = data.split("/"); return `${MESES[Number(m) - 1]} ${a}`; };
+const anosDoPeriodo = () => {
+  const [a, b] = [D.periodo.inicio.slice(-4), D.periodo.fim.slice(-4)];
+  return a === b ? `em ${a}` : `de ${a} a ${b}`;
+};
+const deVereadores = () => D.materias.filter((m) => autores(m).length);
 
 function dataBR(iso) {
   return new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 }
 
-/** Um bloco da página inicial: título, conteúdo e, quando há, o link "ver tudo". */
-function painel(id, titulo, ...conteudo) {
-  return h("section", { class: "painel", id, "aria-labelledby": `${id}-titulo` },
-    h("h2", { id: `${id}-titulo` }, titulo), conteudo);
+/** Foto oficial (copiada do site da Câmara) ou, sem foto, as iniciais do nome. */
+function foto(v, classe = "foto") {
+  if (v.foto) {
+    return h("img", { class: classe, src: v.foto.arquivo, alt: `Foto oficial de ${v.nome}`, loading: "lazy",
+      width: "192", height: "192" });
+  }
+  const iniciais = v.nome.split(/\s+/).filter((p) => p.length > 2).slice(0, 2).map((p) => p[0]).join("");
+  return h("span", { class: `${classe} iniciais`, "aria-hidden": "true" }, iniciais || v.nome[0]);
+}
+
+/** Cabeçalho de seção: rótulo pequeno, título grande e texto de apoio. */
+function cabecalho(id, rotulo, titulo, ...texto) {
+  return [
+    h("p", { class: "sobretitulo" }, rotulo),
+    h("h2", { class: "titulo-secao", id: `${id}-titulo` }, titulo),
+    texto.length ? h("p", { class: "apoio" }, ...texto) : null,
+  ];
 }
 
 /**
  * Barra segmentada: um todo (as propostas) dividido nos 5 grupos. Cada grupo tem sempre a mesma cor,
- * de uma paleta categórica sem verde e vermelho (não há cor "boa" ou "ruim"). A legenda dá nome e
- * quantidade de cada grupo, então a cor nunca é a única forma de identificar a parte.
+ * de uma paleta categórica sem verde e vermelho (não há cor "boa" ou "ruim"). Na versão alta, a legenda
+ * dá nome e quantidade de cada grupo; na fina, a lista ao lado já traz os números.
  */
-function barraGrupos(materias, titulo) {
+function barraGrupos(materias, titulo, { fina = false } = {}) {
   const n = contarPorGrupo(materias);
   const total = materias.length;
-  const cabe = (g) => pct(n[g.id], total) >= 9;  // percentual impresso dentro do bloco
+  const cabe = (g) => !fina && pct(n[g.id], total) >= 9;  // percentual impresso dentro do bloco
   const descricao = D.grupos.map((g) => `${g.nome}: ${n[g.id]} (${pctTexto(n[g.id], total)})`).join("; ");
-  return h("figure", { class: "figura" },
-    h("div", { class: "barra-seg", role: "img", "aria-label": `${titulo}. ${descricao}.` },
-      D.grupos.filter((g) => n[g.id] > 0).map((g) => h("span", {
-        class: `seg g-${g.id}`, style: `flex-grow:${n[g.id]}`,
-        title: `${g.nome}: ${n[g.id]} (${pctTexto(n[g.id], total)})` },
-      cabe(g) ? `${pct(n[g.id], total)}%` : ""))),
+  const barra = h("div", { class: fina ? "barra-seg fina" : "barra-seg", role: "img", "aria-label": `${titulo}. ${descricao}.` },
+    D.grupos.filter((g) => n[g.id] > 0).map((g) => h("span", {
+      class: `seg g-${g.id}`, style: `flex-grow:${n[g.id]}`, title: `${g.nome}: ${n[g.id]} (${pctTexto(n[g.id], total)})` },
+    cabe(g) ? `${pct(n[g.id], total)}%` : "")));
+  if (fina) return barra;
+  return h("figure", { class: "figura" }, barra,
     h("figcaption", {},
       h("ul", { class: "legenda" }, D.grupos.map((g) => h("li", {},
         h("span", { class: `amostra g-${g.id}`, "aria-hidden": "true" }),
@@ -223,102 +276,116 @@ function medidor(valor, total, rotulo) {
     h("span", { class: "medidor-fill", style: `width:${pct(valor, total)}%` }));
 }
 
-function blocoAtualizacao() {
-  return h("p", { class: "atualizado" },
-    `Dados coletados em ${dataBR(D.gerado_em)}. Período: ${plural(D.sessoes.length, "sessão", "sessões")}, `,
-    `de ${D.periodo.inicio} a ${D.periodo.fim}.`);
+/** Anel de presença do crachá. Uma cor neutra só; o número no centro é o percentual. */
+function anel(valor, total) {
+  const p = pct(valor, total);
+  const r = 31;
+  const c = 2 * Math.PI * r;
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 80 80");
+  s.setAttribute("class", "anel");
+  s.setAttribute("role", "img");
+  s.setAttribute("aria-label", `Presente em ${valor} de ${total} sessões (${p}%), contagem do Radar`);
+  // só números calculados aqui; nenhum texto das fontes
+  s.innerHTML = `<circle cx="40" cy="40" r="${r}" class="anel-trilho"/>` +
+    `<circle cx="40" cy="40" r="${r}" class="anel-valor" stroke-dasharray="${(c * p) / 100} ${c}" transform="rotate(-90 40 40)"/>` +
+    `<text x="40" y="40" class="anel-texto" text-anchor="middle" dominant-baseline="central">${p}%</text>`;
+  return s;
 }
 
-function painelTotais() {
-  const delib = D.sessoes.filter((s) => s.deliberativa).length;
-  const deVereadores = D.materias.filter((m) => autores(m).length);
-  const pedidos = deVereadores.filter((m) => TIPOS_DE_PEDIDO.includes(m.tipo)).length;
-  const tile = (href, valor, texto) => h("li", {}, h("a", { class: "numero", href }, h("strong", {}, String(valor)), h("span", {}, texto)));
-  return [
-    h("ul", { class: "numeros", "aria-label": "Totais do período (contagem do Radar)" },
-      tile("#/sessoes", delib, "sessões ordinárias e extraordinárias"),
-      tile("#/sobre/regras", deVereadores.length, "propostas de vereadores"),
-      tile("#/bairros", pedidos, "pedidos e perguntas à Prefeitura"),
-      tile("#/sessoes", D.votacoes.length, "votações nominais")),
-    h("p", { class: "calculo" }, "Contagem do Radar a partir das atas. Cada item tem o link do documento oficial na página correspondente."),
-  ];
-}
+// ---------------------------------------------------------------- seções da página inicial
 
-function painelBairros() {
-  const pedidos = D.materias.filter((m) => TIPOS_DE_PEDIDO.includes(m.tipo));
-  const porTema = D.temas.map((t) => ({ t, n: pedidos.filter((m) => (m.temas || []).includes(t.id)).length }))
-    .filter((x) => x.n).sort((a, b) => b.n - a.n || a.t.nome.localeCompare(b.t.nome, "pt-BR")).slice(0, 6);
-  const bairros = D.locais.filter((l) => l.tipo === "bairro")
-    .sort((a, b) => b.materias.length - a.materias.length || a.nome.localeCompare(b.nome, "pt-BR")).slice(0, 6);
-  const campo = h("input", { id: "home-bairro", class: "campo", type: "search", placeholder: "Ex.: Santa Fé, Rua Pascoal Poli", autocomplete: "off" });
-  return painel("bairro", "O que pediram pelo seu bairro?",
-    h("form", { class: "busca-linha", role: "search", onsubmit: (e) => {
-      e.preventDefault();
-      location.hash = `#/bairros?q=${encodeURIComponent(campo.value.trim())}`;
-    } },
-    h("label", { class: "rotulo", for: "home-bairro" }, "Nome do bairro ou da rua"),
-    h("div", { class: "linha" }, campo, h("button", { type: "submit", class: "botao cheio" }, "Procurar"))),
-    h("h3", {}, "Temas mais frequentes nos pedidos"),
-    h("ul", { class: "chips" }, porTema.map(({ t, n }) => h("li", {},
-      h("a", { class: "chip", href: `#/bairros?tema=${t.id}` }, t.nome, h("span", { class: "chip-n" }, String(n)))))),
-    h("h3", {}, "Bairros citados em mais matérias"),
-    h("ul", { class: "locais-lista" }, bairros.map(linhaLocal)),
-    h("p", { class: "calculo" }, "Contagem do Radar. O tema e o bairro são identificados no texto das atas; ",
-      h("a", { href: "#/sobre/bairros" }, "veja como"), ". Indicações e requerimentos de todos os vereadores."));
-}
-
-function painelRepetidos() {
-  const destaque = [...D.recorrencias]
-    .sort((a, b) => b.materias.length - a.materias.length || b.datas.length - a.datas.length).slice(0, 2);
-  return painel("repetidos", "Pedidos sobre o mesmo tema no mesmo local",
-    h("p", {}, `O Radar encontrou ${plural(D.recorrencias.length, "grupo", "grupos")} de pedidos com o mesmo local e o mesmo tema, `,
-      "lidos em sessões de datas diferentes. Os dois com mais pedidos:"),
+function secaoRepetidos() {
+  const lista = [...D.recorrencias].sort((a, b) =>
+    b.materias.length - a.materias.length || b.datas.length - a.datas.length ||
+    localPorId.get(a.local).nome.localeCompare(localPorId.get(b.local).nome, "pt-BR")).slice(0, 6);
+  const card = (r) => {
+    const l = localPorId.get(r.local);
+    const ms = r.materias.map((id) => materiaPorId.get(id));
+    const quem = new Set(ms.flatMap(autores)).size;
+    const datas = r.datas.map((d) => d.split("/").reverse().join("")).sort();
+    const br = (x) => x.slice(6, 8) + "/" + x.slice(4, 6) + "/" + x.slice(0, 4);
+    return h("li", { class: "card-repetido" },
+      h("div", { class: "repetido-num" }, h("strong", {}, String(ms.length)), h("span", {}, "pedidos")),
+      h("div", { class: "repetido-corpo" },
+        h("h3", {}, l.nome),
+        h("p", { class: "meta" }, ROTULO_TIPO_LOCAL[l.tipo]),
+        h("p", { class: "repetido-info" },
+          h("span", { class: "chip-tema" }, temaPorId.get(r.tema).nome),
+          quem ? ` ${plural(quem, "vereador pediu", "vereadores pediram")} · ` : " Autoria coletiva · ",
+          `de ${mesAno(br(datas[0]))} a ${mesAno(br(datas.at(-1)))}`),
+        h("a", { class: "seta", href: `#/local/${l.id}` }, "Ver os pedidos e as atas →")));
+  };
+  return h("section", { class: "secao", id: "repetidos", "aria-labelledby": "repetidos-titulo" },
+    cabecalho("repetidos", "Cruzamento do Radar", "Pedidos que se repetem",
+      "Quando o mesmo tema volta a ser pedido para o mesmo lugar em sessões diferentes, o Radar junta os pedidos. ",
+      "O site da Câmara não faz esse cruzamento."),
     avisoRepeticao(),
-    listaOuVazio(destaque.map((r) => cardRecorrencia(r, { comLocal: true })), "Nenhum pedido repetido no período."),
-    h("p", {}, h("a", { class: "botao", href: "#/bairros" }, "Ver todos os pedidos repetidos")));
+    h("ul", { class: "grade-3" }, lista.map(card)),
+    h("p", { class: "calculo" }, `Contagem do Radar: ${plural(D.recorrencias.length, "grupo", "grupos")} de pedidos com o mesmo local `,
+      "e o mesmo tema, em datas diferentes. Os seis com mais pedidos. ",
+      h("a", { href: "#/bairros" }, "Ver todos e procurar o seu bairro"), "."));
 }
 
-function painelPropostas() {
-  const deVereadores = D.materias.filter((m) => autores(m).length);
-  return painel("propostas", "Do que tratam as propostas dos vereadores",
-    h("p", {}, `${plural(deVereadores.length, "proposta", "propostas")} com autor identificado na ata, nos 5 grupos usados em todo o site.`),
-    barraGrupos(deVereadores, "Propostas dos vereadores por grupo"),
-    h("p", { class: "calculo" }, "Contagem e percentuais do Radar. Uma proposta com mais de um autor conta uma vez aqui. ",
+function secaoNumeros() {
+  const props = deVereadores();
+  const porVereador = D.vereadores.map((v) => ({ v, n: props.filter((m) => autores(m).includes(v.cod)).length }));
+  const maior = Math.max(1, ...porVereador.map((x) => x.n));
+  const pedidos = D.materias.filter((m) => TIPOS_DE_PEDIDO.includes(m.tipo));
+  const temas = D.temas.map((t) => ({ t, n: pedidos.filter((m) => (m.temas || []).includes(t.id)).length }))
+    .filter((x) => x.n).sort((a, b) => b.n - a.n || a.t.nome.localeCompare(b.t.nome, "pt-BR"));
+  const bairros = D.locais.filter((l) => l.tipo === "bairro")
+    .sort((a, b) => b.materias.length - a.materias.length || a.nome.localeCompare(b.nome, "pt-BR"));
+  return h("section", { class: "secao", id: "numeros", "aria-labelledby": "numeros-titulo" },
+    h("h2", { class: "sr", id: "numeros-titulo" }, "Os números do período"),
+    h("ul", { class: "chips rolagem", "aria-label": "Bairros citados em mais matérias" },
+      bairros.slice(0, 10).map((l) => h("li", {}, h("a", { class: "chip", href: `#/local/${l.id}` }, l.nome)))),
+    h("div", { class: "painel-numeros" },
+      h("p", { class: "hero" }, h("strong", {}, numBR(props.length)),
+        h("span", {}, "propostas dos vereadores ", h("b", {}, anosDoPeriodo()))),
+      h("div", { class: "colunas-3" },
+        h("div", {},
+          h("h3", { class: "sobretitulo" }, "Propostas por vereador"),
+          h("ul", { class: "lista-barras" }, porVereador.map(({ v, n }) => h("li", {},
+            h("a", { href: `#/vereador/${v.cod}/propostas` },
+              foto(v, "foto-mini"),
+              h("span", { class: "lb-nome" }, h("b", {}, v.nome), h("span", { class: "meta" }, ` · ${v.partido}`)),
+              h("strong", { class: "lb-num" }, numBR(n))),
+            h("span", { class: "lb-barra", "aria-hidden": "true" }, h("span", { style: `width:${(100 * n) / maior}%` }))))),
+          h("p", { class: "calculo" }, "Em ordem alfabética. Proposta com mais de um autor conta para cada um.")),
+        h("div", {},
+          h("h3", { class: "sobretitulo" }, "O que mais pedem"),
+          h("ul", { class: "lista-icones" }, temas.slice(0, 6).map(({ t, n }) => h("li", {},
+            h("a", { href: `#/bairros?tema=${t.id}` }, h("span", { class: "caixa-icone" }, icone(t.id)),
+              h("span", { class: "li-nome" }, t.nome), h("strong", {}, numBR(n)))))),
+          h("p", { class: "calculo" }, "Indicações e requerimentos com cada tema, identificado pelo Radar no texto.")),
+        h("div", {},
+          h("h3", { class: "sobretitulo" }, "Bairros mais citados"),
+          h("ul", { class: "lista-icones" }, bairros.slice(0, 6).map((l) => h("li", {},
+            h("a", { href: `#/local/${l.id}` }, h("span", { class: "caixa-icone" }, icone("pin")),
+              h("span", { class: "li-nome" }, l.nome), h("strong", {}, numBR(l.materias.length)))))),
+          h("p", { class: "calculo" }, "Matérias que citam o bairro, de qualquer autor."))),
+      h("p", { class: "calculo" }, "Todos os números desta área são contagens do Radar a partir das atas. ",
+        h("a", { href: "#/sobre/numeros" }, "Como contamos"), ".")));
+}
+
+function secaoGrupos() {
+  const props = deVereadores();
+  const n = contarPorGrupo(props);
+  return h("section", { class: "secao", id: "grupos", "aria-labelledby": "grupos-titulo" },
+    cabecalho("grupos", "O trabalho da Câmara", "O que os vereadores propuseram",
+      `São ${numBR(props.length)} propostas no período. Toque em um grupo para ler cada uma.`),
+    barraGrupos(props, "Propostas dos vereadores por grupo", { fina: true }),
+    h("ul", { class: "grade-grupos" }, D.grupos.map((g) => h("li", { class: `card-grupo g-${g.id}` },
+      h("div", { class: "cg-topo" },
+        h("span", { class: "caixa-icone branca" }, icone(ICONE_DO_GRUPO[g.id])),
+        h("p", {}, h("strong", { class: "cg-num" }, numBR(n[g.id])),
+          h("span", { class: "cg-nome" }, h("b", {}, g.nome), " no período"))),
+      h("p", { class: "cg-desc" }, g.descricao),
+      h("a", { class: "seta", href: `#/grupo/${g.id}` }, "Ver todas →")))),
+    h("p", { class: "calculo" }, "Contagem do Radar. Propostas com autor identificado na ata; com mais de um autor, contam uma vez aqui. ",
       h("a", { href: "#/sobre/regras" }, "Como cada proposta é agrupada"), "."));
 }
-
-function painelSubsidio() {
-  const s = D.subsidio;
-  if (!s || !(s.valores || []).length) return null;
-  const ult = s.valores[0];
-  const anoDados = Number(D.periodo.fim.slice(-4));
-  return painel("subsidio", "Subsídio dos vereadores",
-    h("p", { class: "destaque" }, ult.valor),
-    h("p", {}, `Valor publicado pela Câmara para ${ult.ano}, o ano mais recente da página "${s.titulo_na_fonte}".`),
-    h("p", { class: "nota" },
-      ult.ano < anoDados ? `A página não traz valores de ${ult.ano + 1} em diante. ` : "",
-      "Ela também não informa a periodicidade do valor nem separa o subsídio do vereador do subsídio do presidente. ",
-      "O Radar copia o que está publicado e não estima valores."),
-    h("details", {}, h("summary", {}, "Todos os anos publicados"),
-      h("table", {},
-        h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Ano"), h("th", { scope: "col" }, "Valor na página"))),
-        h("tbody", {}, s.valores.map((x) => h("tr", {}, h("td", {}, String(x.ano)), h("td", {}, x.valor)))))),
-    h("p", { class: "fonte" }, fonte(s.fonte, "Página de subsídios no site da Câmara")));
-}
-
-function painelMetodo() {
-  const item = (href, titulo, texto) => h("li", {}, h("a", { href }, titulo), `: ${texto}`);
-  return painel("metodo", "De onde vêm os números",
-    h("ul", {},
-      item("#/sobre/numeros", "Presença", "chamada nominal do início da Ordem do Dia, registrada na ata."),
-      item("#/sobre/regras", "Propostas", "lidas nas atas e agrupadas pelas mesmas regras para todos."),
-      item("#/sobre/bairros", "Pedidos repetidos", "mesmo local e mesmo tema, em datas diferentes; não provam omissão."),
-      item("#/sobre/numeros", "Votos", "só os registrados nome a nome na ata."),
-      item("#/sobre/subsidio", "Subsídio", "página oficial de subsídios da Câmara, copiada como está."),
-      item("#/sobre/correcoes", "Achou um erro?", "veja como avisar.")));
-}
-
-// ---------------------------------------------------------------- telas
 
 /** Ordenações da lista de vereadores. Rótulos descritivos: ordenar por um número não é avaliação. */
 function ordenacoes() {
@@ -331,13 +398,14 @@ function ordenacoes() {
   ];
 }
 
-function telaVereadores() {
-  const lista = h("ul", { class: "lista" });
+function secaoVereadores() {
+  const lista = h("ul", { class: "grade-3 crachas" });
   const contagem = h("p", { class: "contagem", "aria-live": "polite" });
+  const notaOrdem = h("p", { class: "nota" });
   const ords = ordenacoes();
   const partidos = [...new Set(D.vereadores.map((v) => v.partido))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const estado = { filtro: "", partido: "", ordem: "nome" };
-  const notaOrdem = h("p", { class: "nota" });
+  const iguais = D.votacoes.filter((vt) => new Set(votou({ votos: vt.votos.map((x) => ({ voto: x.voto })) }).map((x) => x.voto)).size === 1).length;
 
   function desenhar() {
     const f = sem(estado.filtro);
@@ -347,75 +415,140 @@ function telaVereadores() {
       .filter((v) => !estado.partido || v.partido === estado.partido)
       .map((v) => ({ v, x: ord.valor ? ord.valor(v) : 0 }))
       .sort((a, b) => b.x - a.x || sem(a.v.nome).localeCompare(sem(b.v.nome)));  // empate: ordem alfabética
-    preencher(lista, vs.map(({ v }) => cardVereador(v)));
-    contagem.textContent = f || estado.partido ? plural(vs.length, "vereador encontrado", "vereadores encontrados") : "";
+    preencher(lista, vs.map(({ v }) => cracha(v)));
+    contagem.textContent = vs.length === D.vereadores.length
+      ? `Mostrando os ${D.vereadores.length} vereadores.` : `Mostrando ${plural(vs.length, "vereador", "vereadores")}.`;
     notaOrdem.textContent = ord.valor
       ? `Ordenados por: ${ord.nome.replace(/ \(.*\)$/, "").toLowerCase()}, contagem do Radar; empates em ordem alfabética. ` +
-        "Ordenar por um número só reorganiza a lista: não é avaliação de desempenho. Uma contagem maior ou menor " +
-        "não indica, sozinha, mais ou menos trabalho."
-      : "Em ordem alfabética. Os números são contagens feitas pelo Radar a partir dos documentos oficiais listados na página de cada vereador.";
+        "Ordenar por um número só reorganiza a lista: não é avaliação de desempenho."
+      : "";
   }
   desenhar();
 
-  const sel = (id, rotulo, opcoes, chave) => [
-    h("label", { class: "rotulo", for: id }, rotulo),
+  const sel = (id, rotulo, opcoes, chave) => h("div", {},
+    h("label", { class: "rotulo-peq", for: id }, rotulo),
     h("select", { id, class: "campo", onchange: (e) => { estado[chave] = e.target.value; desenhar(); } },
-      opcoes.map(([valor, texto]) => h("option", { value: valor }, texto))),
-  ];
+      opcoes.map(([valor, texto]) => h("option", { value: valor }, texto))));
 
-  return [
-    h("h1", {}, "Vereadores de Itupeva"),
-    h("p", { class: "intro" },
-      `Presença, propostas e votos dos ${D.vereadores.length} vereadores em exercício, `,
-      "com link para o documento oficial da Câmara em cada dado."),
-    blocoAtualizacao(),
-    painelTotais(),
-    painelBairros(),
-    painelRepetidos(),
-    painelPropostas(),
-    painelSubsidio(),
+  return h("section", { class: "secao", id: "vereadores", "aria-labelledby": "vereadores-titulo" },
+    cabecalho("vereadores", "Um por um", `Os ${D.vereadores.length} vereadores`,
+      `${anosDoPeriodo()[0].toUpperCase()}${anosDoPeriodo().slice(1)}, em ${iguais} de ${D.votacoes.length} votações nominais `,
+      `(${pct(iguais, D.votacoes.length)} de cada 100) todos os vereadores que votaram votaram igual (contagem do Radar). `,
+      "Toque nos números do crachá para ver os detalhes."),
+    h("div", { class: "filtros" },
+      h("div", {},
+        h("label", { class: "rotulo-peq", for: "filtro" }, "Buscar por nome"),
+        h("input", { id: "filtro", class: "campo", type: "search", placeholder: "Ex.: Josi Moura, Duzinho",
+          autocomplete: "off", oninput: (e) => { estado.filtro = e.target.value; desenhar(); } })),
+      sel("partido", "Partido", [["", "Todos"], ...partidos.map((p) => [p, p])], "partido"),
+      sel("ordem", "Ordenar por", ords.map((o) => [o.id, o.nome]), "ordem")),
+    contagem,
+    notaOrdem,
+    lista);
+}
 
-    h("section", { class: "painel", id: "vereadores", "aria-labelledby": "vereadores-titulo" },
-      h("h2", { id: "vereadores-titulo" }, `Os ${D.vereadores.length} vereadores`),
-      h("div", { class: "filtros" },
+/** Crachá do vereador: foto, nomes, partido, presença, subsídio, votos e propostas por grupo. */
+function cracha(v) {
+  const r = resumo(v.cod);
+  const n = contarPorGrupo(r.materias);
+  const base = `#/vereador/${v.cod}`;
+  const sub = D.subsidio && (D.subsidio.valores || [])[0];
+  const ausente = r.sessoes - r.presencas;
+  return h("li", { class: "cracha" },
+    h("div", { class: "cracha-cab" },
+      h("span", { class: "cracha-furo", "aria-hidden": "true" }),
+      h("div", { class: "cracha-id" },
+        foto(v, "foto"),
         h("div", {},
-          h("label", { class: "rotulo", for: "filtro" }, "Procurar vereador"),
-          h("input", { id: "filtro", class: "campo", type: "search", placeholder: "Nome ou partido",
-            autocomplete: "off", oninput: (e) => { estado.filtro = e.target.value; desenhar(); } })),
-        h("div", {}, sel("partido", "Partido", [["", "Todos os partidos"], ...partidos.map((p) => [p, p])], "partido")),
-        h("div", {}, sel("ordem", "Ordenar por", ords.map((o) => [o.id, o.nome]), "ordem"))),
-      contagem,
-      notaOrdem,
-      lista),
+          h("h3", {}, h("a", { href: base }, v.nome)),
+          h("p", { class: "civil" }, v.nome_completo))),
+      h("span", { class: "partido-escuro" }, v.partido)),
+    h("div", { class: "cracha-corpo" },
+      h("a", { class: "cracha-presenca", href: `${base}/presenca` },
+        anel(r.presencas, r.sessoes),
+        h("span", {},
+          h("span", { class: "cp-linha" }, h("b", {}, `${r.presencas} de ${r.sessoes}`), " sessões no período"),
+          h("span", { class: "meta" }, ausente ? `${plural(ausente, "sessão", "sessões")} sem presença registrada` : "Presente em todas"))),
+      h("ul", { class: "numeros dois" },
+        sub ? h("li", {}, h("a", { class: "numero", href: "#/sobre/subsidio" },
+          h("strong", {}, sub.valor), h("span", {}, `subsídio, valor de ${sub.ano}`))) : null,
+        h("li", {}, h("a", { class: "numero", href: `${base}/votacoes` },
+          h("strong", {}, numBR(votou(r).length)), h("span", {}, `votos nominais ${anosDoPeriodo()}`)))),
+      h("p", { class: "sobretitulo" }, "O que propôs no período"),
+      barraGrupos(r.materias, `Propostas de ${v.nome} por grupo`, { fina: true }),
+      h("ul", { class: "resumo-grupos", "aria-label": `Propostas de ${v.nome} por grupo (contagem do Radar)` },
+        D.grupos.map((g) => h("li", {},
+          h("a", { href: `${base}/grupo-${g.id}` },
+            h("span", { class: `amostra redonda g-${g.id}`, "aria-hidden": "true" }),
+            h("span", { class: "resumo-nome" }, g.nome), h("strong", {}, String(n[g.id])),
+            h("span", { class: "chevron", "aria-hidden": "true" }, "›"))))),
+      h("p", { class: "acoes" },
+        h("a", { href: base }, "Ver cada item e sua fonte"),
+        fonte(v.fonte, "Ficha oficial na Câmara")),
+      v.foto ? h("p", { class: "calculo" }, fonte(v.foto.fonte, "Foto: site da Câmara")) : null));
+}
 
+function painelMetodo() {
+  const item = (href, titulo, texto) => h("li", {}, h("a", { href }, titulo), `: ${texto}`);
+  return h("section", { class: "secao", id: "metodo", "aria-labelledby": "metodo-titulo" },
+    cabecalho("metodo", "Método", "De onde vêm os números"),
+    h("ul", { class: "metodo" },
+      item("#/sobre/numeros", "Presença", "chamada nominal do início da Ordem do Dia, registrada na ata."),
+      item("#/sobre/regras", "Propostas", "lidas nas atas e agrupadas pelas mesmas regras para todos."),
+      item("#/sobre/bairros", "Pedidos repetidos", "mesmo local e mesmo tema, em datas diferentes; não provam omissão."),
+      item("#/sobre/numeros", "Votos", "só os registrados nome a nome na ata."),
+      item("#/sobre/subsidio", "Subsídio", "página oficial de subsídios da Câmara, copiada como está."),
+      item("#/sobre/correcoes", "Achou um erro?", "veja como avisar.")));
+}
+
+// ---------------------------------------------------------------- telas
+
+function telaVereadores() {
+  return [
+    h("div", { class: "abertura" },
+      h("h1", {}, "Vereadores de Itupeva"),
+      h("p", { class: "intro" },
+        `Presença, propostas e votos dos ${D.vereadores.length} vereadores em exercício, `,
+        "com link para o documento oficial da Câmara em cada dado."),
+      h("p", { class: "atualizado" },
+        `Dados coletados em ${dataBR(D.gerado_em)}. Período: ${plural(D.sessoes.length, "sessão", "sessões")}, `,
+        `de ${D.periodo.inicio} a ${D.periodo.fim}.`)),
+    secaoRepetidos(),
+    secaoNumeros(),
+    secaoGrupos(),
+    secaoVereadores(),
     painelMetodo(),
   ];
 }
 
-function cardVereador(v) {
-  const r = resumo(v.cod);
-  const n = contarPorGrupo(r.materias);
-  const base = `#/vereador/${v.cod}`;
-  return h("li", { class: "card" },
-    h("div", { class: "card-cab" },
-      h("h3", {}, h("a", { href: base }, v.nome)),
-      h("span", { class: "partido" }, v.partido)),
-    h("p", { class: "civil" }, `Nome civil: ${v.nome_completo}`),
-    h("ul", { class: "numeros dois", "aria-label": `Presença e votos de ${v.nome} (contagem do Radar)` },
-      h("li", {}, h("a", { class: "numero", href: `${base}/presenca` },
-        h("strong", {}, `${r.presencas} de ${r.sessoes}`), h("span", {}, "sessões com presença"),
-        medidor(r.presencas, r.sessoes, "Sessões com presença"))),
-      h("li", {}, h("a", { class: "numero", href: `${base}/votacoes` },
-        h("strong", {}, String(votou(r).length)), h("span", {}, "votos nominais dados")))),
-    h("p", { class: "subtitulo" }, `Propostas apresentadas (${r.materias.length})`),
-    h("ul", { class: "resumo-grupos", "aria-label": `Propostas de ${v.nome} por grupo (contagem do Radar)` },
-      D.grupos.map((g) => h("li", {},
-        h("a", { href: `${base}/grupo-${g.id}` },
-          h("span", { class: `amostra g-${g.id}`, "aria-hidden": "true" }),
-          h("span", { class: "resumo-nome" }, g.nome), h("strong", {}, String(n[g.id])))))),
-    h("p", { class: "acoes" },
-      h("a", { href: base }, "Ver cada item e sua fonte"),
-      fonte(v.fonte, "Ficha oficial na Câmara")));
+/** Todas as propostas de vereadores de um grupo ("Ver todas"), da sessão mais recente para a mais antiga. */
+function telaGrupo(id) {
+  const g = grupoPorId.get(id);
+  if (!g) return telaNaoEncontrada();
+  const chave = (m) => { const s = primeiraSessao(m); return s.data.split("/").reverse().join(""); };
+  const ms = deVereadores().filter((m) => m.grupo === id).sort((a, b) => chave(b).localeCompare(chave(a)));
+  const lista = h("ul", { class: "lista" });
+  const mais = h("button", { type: "button", class: "botao" });
+  let mostrados = 0;
+  function proximos() {
+    const lote = ms.slice(mostrados, mostrados + 30);
+    lista.append(...lote.map((m) => cardMateria(m, true)));
+    mostrados += lote.length;
+    mais.hidden = mostrados >= ms.length;
+    mais.textContent = `Mostrar mais (${ms.length - mostrados} restantes)`;
+  }
+  mais.addEventListener("click", proximos);
+  proximos();
+  return [
+    h("p", {}, h("a", { href: "#/" }, "← Início")),
+    h("p", { class: "sobretitulo" }, "O trabalho da Câmara"),
+    h("h1", {}, g.nome),
+    h("p", { class: "intro" }, g.descricao),
+    h("p", { class: "calculo" }, `Contagem do Radar: ${plural(ms.length, "proposta", "propostas")} de vereadores no período, `,
+      "da sessão mais recente para a mais antiga. ", h("a", { href: "#/sobre/regras" }, "Como as propostas são agrupadas"), "."),
+    lista,
+    h("p", {}, mais),
+  ];
 }
 
 function telaVereador(cod, secao) {
@@ -428,7 +561,9 @@ function telaVereador(cod, secao) {
   return [
     h("p", {}, h("a", { href: "#/" }, "← Todos os vereadores")),
     h("div", { class: "card" },
-      h("div", { class: "card-cab" }, h("h1", {}, v.nome), h("span", { class: "partido" }, v.partido)),
+      h("div", { class: "card-cab" },
+        h("div", { class: "cracha-id" }, foto(v, "foto"), h("h1", {}, v.nome)),
+        h("span", { class: "partido" }, v.partido)),
       h("p", { class: "civil" }, `Nome civil: ${v.nome_completo}`),
       h("p", { class: "fonte" }, fonte(v.fonte, "Ficha oficial na Câmara")),
       h("ul", { class: "indice", "aria-label": "Seções desta página" },
@@ -915,11 +1050,13 @@ function rotear() {
   else if (partes[0] === "busca") { tela = telaBusca(params.get("q")); rota = "busca"; }
   else if (partes[0] === "bairros") { tela = telaBairros(params.get("q"), params.get("tema")); rota = "bairros"; }
   else if (partes[0] === "local") { tela = telaLocal(decodeURIComponent(partes[1] || "")); rota = "bairros"; }
+  else if (partes[0] === "grupo") { tela = telaGrupo(partes[1]); rota = "vereadores"; }
   else if (partes[0] === "sobre") { tela = telaSobre(); rota = "sobre"; secao = partes[1]; }
   else if (partes.length === 0) { tela = telaVereadores(); rota = "vereadores"; }
   else { tela = telaNaoEncontrada(); }
 
   preencher(main, tela);
+  main.classList.toggle("larga", partes.length === 0);  // a página inicial usa a largura toda
   document.querySelectorAll(".menu a").forEach((a) => {
     if (a.dataset.rota === rota) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");

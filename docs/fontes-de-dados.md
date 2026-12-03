@@ -22,6 +22,7 @@ Levantamento feito em 03/12/2026 para o Radar Itupeva. Descreve onde estão, no 
 | Ata da sessão | `sapl_documentos/ata_sessao/N_ata_sessao` | PDF com texto | Indicações, requerimentos, Ordem do Dia e votações nominais |
 | Matérias (proposituras) | `consultas/materia/materia_mostrar_proc?cod_materia=N` | HTML | Só até cerca de `cod_materia=1104` (início de 2021) |
 | Pesquisa de matérias | `generico/materia_pesquisar_proc` | HTML | Fora do ar: responde HTTP 503 imediatamente |
+| Foto do vereador | `sapl_documentos/parlamentar/fotos/N_foto_parlamentar` | JPEG | Atualizado. Só responde por http: o robô copia e reduz a foto para o site, que é servido por https |
 | Subsídio dos vereadores | `https://www.itupeva.sp.leg.br/subsidios.php` (site da Câmara, fora do SAPL) | HTML (lista Ano / Valor) | Em 03/12/2026, só até 2023 (valor de 2023: R$ 10.128,90). Não informa a periodicidade nem separa vereador de presidente. A pesquisa de normas do SAPL (onde estaria a resolução do subsídio) responde HTTP 503, e o portal da transparência exige navegação interativa. |
 | Autoria por vereador | `consultas/parlamentar/proposicao/index_html?cod_parlamentar=N` | HTML | Vazia para a legislatura atual |
 

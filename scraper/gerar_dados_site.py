@@ -27,6 +27,7 @@ import poc_vereador as sapl  # noqa: E402
 from classificacao import GRUPOS, TIPOS, classificar, regras_para_json, tipo_da_materia  # noqa: E402
 import locais  # noqa: E402
 import subsidios  # noqa: E402
+import fotos  # noqa: E402
 from materias import (materia_do_item, nome_do_autor, separar_autor_adentrado, separar_coautores,  # noqa: E402
                       tipo_de_autor)
 
@@ -256,7 +257,8 @@ def gerar(n_sessoes: int = 6, desde: str | None = None) -> dict:
         "grupos": GRUPOS,
         "regras": regras_para_json(),
         "vereadores": [
-            {"cod": p.cod, "nome": p.nome, "nome_completo": p.nome_completo, "partido": p.partido, "fonte": p.url}
+            {"cod": p.cod, "nome": p.nome, "nome_completo": p.nome_completo, "partido": p.partido, "fonte": p.url,
+             "foto": fotos.copiar(c, sapl.BASE, p.cod, alertas)}
             for p in sorted(ativos, key=lambda p: sapl.norm(p.nome))
         ],
         "sessoes": out_sessoes,

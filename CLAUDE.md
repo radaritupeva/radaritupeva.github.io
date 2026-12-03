@@ -93,6 +93,8 @@ No terminal do Windows, defina `PYTHONIOENCODING=utf-8` para ver os acentos corr
 - Sem cores de julgamento (verde/vermelho). A lista de vereadores abre em ordem alfabética; quem usa o site pode reordená-la por uma contagem do Radar (presença, propostas de cada grupo, votos), do maior para o menor, com empates em ordem alfabética. Rótulos descritivos ("Sessões com presença (maior número primeiro)"), nunca "quem mais faltou" nem destaque de primeiro ou último colocado; a tela explica que ordenar não é avaliar desempenho.
 - Cores dos 5 grupos: paleta categórica fixa por grupo, validada para daltonismo, sem verde nem vermelho (`.g-<grupo>` em `estilo.css`). Gráfico sempre com legenda de nomes e contagens.
 - Subsídio: cópia da página oficial "Subsídios de Vereadores e Presidente" (`scraper/subsidios.py`), sem contador, sem estimativa e sem cálculo de reajuste. Se a página falhar, mantém o valor anterior com alerta.
+- Layout da página inicial inspirado no do Radar Hortolândia (seções com rótulo e título grandes, cartões de pedidos repetidos, painel de números, cartões por grupo, crachás). Os textos são neutros: nada de "o problema continua", "quem mais propôs" ou "homenagem ou trabalho" (decisão de dezembro de 2026).
+- Fotos: cópia reduzida da foto oficial do SAPL em `site/fotos/` (`scraper/fotos.py`), sempre com o link da original. O workflow grava `site/fotos` junto com o JSON.
 - Não há botão para cobrar o vereador nem mensagem pronta (decisão de dezembro de 2026: uma mensagem pronta afirmaria que o problema continua, o que o princípio 5 manda não presumir).
 - O canal de correções fica em `CONTATO_CORRECOES`, no topo de `app.js`.
 

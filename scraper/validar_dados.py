@@ -14,7 +14,8 @@ import os
 import sys
 from pathlib import Path
 
-ARQUIVO = Path(__file__).resolve().parent.parent / "site" / "dados" / "radar.json"
+SITE = Path(__file__).resolve().parent.parent / "site"
+ARQUIVO = SITE / "dados" / "radar.json"
 
 MIN_VEREADORES = 9  # Itupeva tem 13 cadeiras
 CHAVES = {
@@ -51,6 +52,9 @@ def validar(d: dict) -> list[str]:
     for v in d["vereadores"]:
         if not v.get("nome") or not _url(v.get("fonte")):
             erros.append(f"vereador {v.get('cod')} sem nome ou sem link da fonte")
+        foto = v.get("foto")  # opcional: sem foto, o site mostra as iniciais
+        if foto is not None and (not _url(foto.get("fonte")) or not (SITE / str(foto.get("arquivo"))).is_file()):
+            erros.append(f"vereador {v.get('cod')}: foto sem link da fonte ou arquivo ausente")
 
     sessoes = {s.get("cod"): s for s in d["sessoes"]}
     deliberativas = [s for s in d["sessoes"] if s.get("deliberativa")]
