@@ -8,7 +8,7 @@
 // Canal de correções do projeto: a página de "issues" do repositório no GitHub.
 const CONTATO_CORRECOES = {
   texto: "página de avisos do projeto no GitHub",
-  url: "https://github.com/rogerioacruz/radar-itupeva/issues",
+  url: "https://github.com/radaritupeva/radaritupeva.github.io/issues",
 };
 
 let D = null; // dados carregados

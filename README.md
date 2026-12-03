@@ -4,6 +4,10 @@ Site estático que mostra, só com dados oficiais da Câmara Municipal de Itupev
 
 Projeto independente, sem vínculo com a Câmara, com a Prefeitura ou com partidos.
 
+- Site: https://radaritupeva.github.io
+- Repositório: https://github.com/radaritupeva/radaritupeva.github.io (organização `radaritupeva` no GitHub)
+- Correções: https://github.com/radaritupeva/radaritupeva.github.io/issues
+
 ## Estrutura
 
 | Pasta ou arquivo | Conteúdo |

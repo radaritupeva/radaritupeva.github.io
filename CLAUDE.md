@@ -7,7 +7,7 @@ Orientações para o Claude Code ao trabalhar neste repositório. A especificaç
 **Radar Itupeva** é um site estático e automatizado que coleta, organiza e exibe dados oficiais do trabalho dos vereadores da Câmara Municipal de Itupeva/SP: presenças, proposituras e demandas por bairro. É inspirado no [Radar Hortolândia](https://radarptlandia.org/).
 
 - **Público:** moradores de Itupeva, a maioria acessando pelo celular.
-- **Hospedagem:** GitHub Pages (domínio `radaritupeva.org` ou subdomínio do GitHub Pages).
+- **Hospedagem:** GitHub Pages em https://radaritupeva.github.io (repositório `radaritupeva/radaritupeva.github.io`, da organização `radaritupeva`; transferido de `rogerioacruz/radar-itupeva` em 03/12/2026). Domínio próprio (ex.: `radaritupeva.com.br`) fica para depois.
 - **Estado atual:** fase inicial. Existe uma prova de conceito do coletor em [scraper/poc_vereador.py](scraper/poc_vereador.py). As fontes oficiais estão mapeadas em [docs/fontes-de-dados.md](docs/fontes-de-dados.md): leia antes de mexer no coletor.
 
 ## Princípios inegociáveis
