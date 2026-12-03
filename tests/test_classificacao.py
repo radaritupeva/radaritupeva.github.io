@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scraper"))
 
 from classificacao import GRUPOS, REGRAS, TIPOS, classificar, tipo_da_materia  # noqa: E402
-from materias import chave, materia_do_item, separar_autor_adentrado  # noqa: E402
+from materias import chave, materia_do_item, separar_autor_adentrado, separar_coautores  # noqa: E402
 
 
 class TestClassificar(unittest.TestCase):
@@ -167,6 +167,27 @@ class TestTipoEAutoria(unittest.TestCase):
             ("VEREADORA JOSI MOURA", "DENOMINA A PRAÇA X"))
         self.assertEqual(separar_autor_adentrado("VEREADOR DESCONHECIDO INSTITUI Y", ["Juba"]),
                          (None, "VEREADOR DESCONHECIDO INSTITUI Y"))
+
+    def test_veto_e_materia_propria_do_executivo(self):  # ata de 10/02/2026
+        a = materia_do_item("TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO VETO TOTAL AO PROJETO DE LEI 1.085, DE AUTORIA "
+                            "DOS NOBRES VEREADORES CÉSAR FARALLI E PRIMO DO HORTÊNSIA, QUE AUTORIZA ...")
+        self.assertEqual((a["tipo"], a["tipo_de_autor"], a["titulo"]),
+                         ("VETO", "executivo", "Veto total ao Projeto de lei 1.085"))
+        self.assertEqual(classificar(a["tipo"], a["texto"]), ("leis", "R8"))
+        # o veto é outra matéria: não se confunde com o próprio projeto
+        self.assertNotEqual(a["chave"], materia_do_item("PROJETO DE LEI Nº 1.085, DE AUTORIA DO EXECUTIVO")["chave"])
+
+    def test_numero_sem_n(self):  # ata de 10/02/2026: "PROJETO DE LEI 1.819", sem "Nº"
+        self.assertEqual(materia_do_item("AO PROJETO DE LEI 1.819, QUE ESTABELECE O PPA")["chave"],
+                         materia_do_item("AO PROJETO DE LEI Nº 1.819, QUE ESTABELECE O PPA")["chave"])
+
+    def test_coautores(self):  # atas de 2026
+        self.assertEqual(separar_coautores("MARCIO GALLO E PRIMO DO HORTÊNSIAS"), ["MARCIO GALLO", "PRIMO DO HORTÊNSIAS"])
+        self.assertEqual(separar_coautores("VEREADOR EZEQUIEL ALVES DE OLIVEIRA E VEREADOR CHICÃO DO DIRETO"),
+                         ["EZEQUIEL ALVES DE OLIVEIRA", "CHICÃO DO DIRETO"])
+        self.assertEqual(separar_coautores("CHICÃO DO DIRETO E DA NOBRE VEREADORA JU ALBUQUERQUE"),
+                         ["CHICÃO DO DIRETO", "JU ALBUQUERQUE"])
+        self.assertEqual(separar_coautores("NOBRE VEREADORA JOSI MOURA"), ["JOSI MOURA"])
 
 
 if __name__ == "__main__":

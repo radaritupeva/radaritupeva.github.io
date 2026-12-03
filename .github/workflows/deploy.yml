@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SESSOES: "6" # quantas sessões recentes entram no site
+  DESDE: "01/01/2026" # entram no site todas as sessões a partir desta data (DD/MM/AAAA)
   PYTHONIOENCODING: utf-8
 
 jobs:
@@ -62,7 +62,7 @@ jobs:
         run: |
           extra=""
           if [ "$FORCAR" = "true" ]; then extra="--forcar"; fi
-          python scraper/gerar_dados_site.py --sessoes "$SESSOES" $extra
+          python scraper/gerar_dados_site.py --desde "$DESDE" $extra
 
       # Estrutura vazia ou incompleta, ou dado sem link da fonte oficial: cancela o deploy.
       - name: Validar a estrutura dos dados

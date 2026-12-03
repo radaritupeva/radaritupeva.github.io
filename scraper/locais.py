@@ -87,7 +87,8 @@ NAO_SAO_LOCAIS = {
 # Nome de bairro logo depois destas palavras é nome de prédio ou serviço ("HOSPITAL NOVA ERA").
 RE_ESTABELECIMENTO = re.compile(
     r"\b(?:HOSPITAL|ESCOLA|EMEB|CEMEB|UBS|POSTO|CRECHE|IGREJA|EMPRESA|ASSOCIACAO|CLUBE)\s+$")
-NOMES_INVALIDOS = re.compile(r"^(DE|DA|DO|DAS|DOS|MUNICIPAL|MUNICIPAIS|PUBLICA|PUBLICAS|CENTRO|LOCAL|S)$")
+# Última palavra que não fecha nome de bairro ("BAIRROS DO MUNICÍPIO" não é o bairro "Do Município").
+NOMES_INVALIDOS = re.compile(r"^(DE|DA|DO|DAS|DOS|MUNICIPAL|MUNICIPAIS|MUNICIPIO|CIDADE|PUBLICA|PUBLICAS|CENTRO|LOCAL|S)$")
 
 # Uniões de grafias conferidas à mão: chave normalizada -> chave canônica.
 # Só entra aqui o que foi verificado; na dúvida, os nomes ficam separados. Começa vazio.
@@ -108,6 +109,9 @@ def extrair_locais(texto: str, bairros_conhecidos: set[str] | None = None) -> li
             return
         ultimo = nome_n.split()[-1]
         if NOMES_INVALIDOS.match(ultimo if tipo == "bairro" else nome_n):
+            return
+        # "BAIRROS DO MUNICÍPIO DE ITUPEVA", "BAIRROS DA CIDADE": a cidade toda, não um bairro
+        if tipo == "bairro" and re.match(r"^(?:D[AO]S?\s+)?(?:MUNICIPIO|CIDADE)\b", nome_n):
             return
         trechos.append((ini, fim))
         chave = APELIDOS.get(nome_n, nome_n)

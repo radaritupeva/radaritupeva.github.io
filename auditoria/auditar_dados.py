@@ -88,11 +88,22 @@ def numeros_da_faixa(s: str) -> list[int]:
 
 
 RE_FAIXA_IND = re.compile(r"INDICACA?O?E?S?\s*:\s*(?P<nums>[\d\s,AE]+?)\.\s*AUTORIA:\s*(?P<autor>.+?)\s+INDICAM?:")
-RE_REQ = re.compile(r"REQUERIMENTO\s+N\S{0,3}\s*(?P<num>\d+/\d{4}),?\s*DE AUTORIA D(?:O|A|OS|AS) NOBRES? "
+RE_REQ = re.compile(r"REQUERIMENTO\s+N\S{0,3}\s*(?P<num>\d+/\d{4}),?\s*DE AUTORIA D(?:O|A|OS|AS|OA) NOBRES? "
                     r"(?P<vereador>VEREADOR(?:A|ES|AS)?)\s+(?P<autor>.+?)(?:,|\s+SOLICITANDO\b)")
-RE_CHAMADA = re.compile(r"VERIFICACAO DE PRESENCA[^.]*INICIO DA ORDEM DO DIA\.\s*A SECRETARIA:(?P<lista>.*?)O PRESIDENTE:")
-RE_ENTRADA = re.compile(r"^\s*(?P<nome>[A-Z][A-Z .']+?)\s*(?:\([A-Z ]+\)\s*)?-\s*[A-Z]+\s*\((?P<marca>[A-Z ]+)\)")
+RE_CHAMADA = re.compile(r"VERIFICACAO DE PRESENCA[^.]*INICIO DA ORDEM DO DIA\.\s*(?:A SECRETARIA|O SECRETARIO):(?P<lista>.*?)O PRESIDENTE:")
+# "NOME - PARTIDO (MARCA)"; o partido falta em algumas atas
+RE_ENTRADA = re.compile(r"^\s*(?P<nome>[A-Z][A-Z .']+?)\s*(?:\([A-Z ]+\)\s*)?(?:-\s*[A-Z]+\s*)?\((?P<marca>[A-Z ]+?)\s*(?:\)|$)")
 VOTOS_DADOS = {"APROVO", "REJEITO", "ME ABSTENHO", "ABSTENCAO"}
+
+
+def autores_da_ata(texto: str) -> list[str]:
+    """'VEREADOR X E VEREADOR Y' ou 'X E DA NOBRE VEREADORA Y' -> ['X', 'Y']. Lista vazia para autoria
+    coletiva sem nomes ('VEREADORES SIGNATÁRIOS')."""
+    # "VEREADOR PRESIDENTE MARCAO MARCHI": o cargo não faz parte do nome
+    t = re.sub(r"^(?:NOBRES?\s+)?(?:VEREADOR(?:A|ES|AS)?\s+)?(?:PRESIDENTE\s+)?", "", norm(texto))
+    if re.search(r"SIGNATARI|SUBSCREVENT", t):
+        return []
+    return [x for x in re.split(r"\s+E\s+(?:D[AO]S?\s+)?(?:NOBRES?\s+)?(?:VEREADOR(?:A|ES|AS)?\s+)?", t) if x]
 
 
 def entradas(lista: str) -> list[tuple[str, str]]:
@@ -113,11 +124,11 @@ def ler_ata(t: str) -> dict:
         indicacoes.append((autor, numeros_da_faixa(m.group("nums"))))
     reqs = {}
     for m in RE_REQ.finditer(t):
-        coletivo = m.group("vereador") in ("VEREADORES", "VEREADORAS")
-        reqs.setdefault(m.group("num"), None if coletivo else m.group("autor").strip())
+        # None quando a autoria é coletiva sem nomes ("VEREADORES SIGNATÁRIOS")
+        reqs.setdefault(m.group("num"), m.group("autor").strip() if autores_da_ata(m.group("autor")) else None)
     chamada = RE_CHAMADA.search(t)
     votos = []  # (nome civil, voto) em todas as votações nominais
-    for bloco in re.finditer(r"ANUNCIAR SEUS VOTOS.*?A SECRETARIA:(?P<lista>.*?)O PRESIDENTE:", t):
+    for bloco in re.finditer(r"ANUNCIAR SEUS VOTOS.*?(?:A SECRETARIA|O SECRETARIO):(?P<lista>.*?)O PRESIDENTE:", t):
         votos += [(n, v) for n, v in entradas(bloco.group("lista")) if v in VOTOS_DADOS | {"AUSENTE"}]
     return {
         "indicacoes": indicacoes,
@@ -127,6 +138,8 @@ def ler_ata(t: str) -> dict:
         "votos_dados_no_texto": len(re.findall(r"\((?:APROVO|REJEITO|ME ABSTENHO|ABSTENCAO)\)", t)),
         "votos": votos,
         "itens_ordem_do_dia": len(re.findall(r"ITEM DA ORDEM DO DIA", t)),
+        # "SÉTIMO ITEM DA ORDEM DO DIA O PROJETO FOI RETIRADO DA PAUTA": a ata não diz qual projeto
+        "itens_retirados_sem_nome": len(re.findall(r"ITEM DA ORDEM DO DIA\s+O PROJETO FOI RETIRADO", t)),
     }
 
 
@@ -156,6 +169,15 @@ class Nomes:
         if len(inicio) == 1:
             cod = inicio.pop()
             self.aproximados[n] = (cod, "início do nome civil")
+            return cod
+        # "EDUARDO CUSTODIO", "VINCENZO JUBA": todas as palavras saem do nome civil ou do parlamentar
+        # de um só vereador -> aproximado, vai para as pendências
+        palavras = set(n.split()) - {"DE", "DA", "DO", "DAS", "DOS"}
+        mistura = {cod for cod in {c for _, c in self.chaves} if len(palavras) >= 2 and palavras <= set(
+            " ".join(chave for chave, c in self.chaves if c == cod).split())}
+        if len(mistura) == 1:
+            cod = mistura.pop()
+            self.aproximados[n] = (cod, "palavras do nome civil e do parlamentar")
             return cod
         notas = sorted(((SequenceMatcher(None, n, chave).ratio(), cod) for chave, cod in self.chaves), reverse=True)
         melhor, segundo = notas[0], next((x for x in notas[1:] if x[1] != notas[0][1]), (0, None))
@@ -271,8 +293,7 @@ def auditar(usar_cache: bool) -> tuple[Relatorio, dict]:
         da_sessao = [m for m in D["materias"] if any(o["sessao"] == s["cod"] for o in m["ocorrencias"])]
         n_ind_robo = sum(1 for m in da_sessao if m["tipo"] == "INDICACAO")
         n_ind_ata = sum(len(nums) for _, nums in a["indicacoes"])
-        R.add("Matérias", f"{rot}: indicações (numeração oficial lida na ata)", n_ind_robo, n_ind_ata,
-              detalhe="O robô conta os textos lidos; a ata dá as faixas de números (ex.: 433 a 435).", fonte=s["ata"])
+        avisado_na_sessao = 0  # diferença dos grupos que o robô já marcou (faixa_diverge)
         for autor, nums in a["indicacoes"]:  # grupo a grupo: faixa anunciada x textos lidos pelo robô
             grupo = [m for m in da_sessao if m["tipo"] == "INDICACAO" and m.get("numeros_do_grupo") == nums]
             if len(grupo) != len(nums):
@@ -280,14 +301,22 @@ def auditar(usar_cache: bool) -> tuple[Relatorio, dict]:
                 # O robô marca esses grupos (faixa_diverge) e avisa no site: a diferença está explicada,
                 # mas só a leitura do PDF diz qual número vale. Sem a marca, é divergência de verdade.
                 avisado = bool(grupo) and all(m.get("faixa_diverge") for m in grupo)
-                cod = nomes.cod(autor)
-                if avisado and cod is not None:
-                    explicado[cod] += len(grupo) - len(nums)
+                for cod in {nomes.cod(x) for x in autores_da_ata(autor)} - {None}:
+                    if avisado:
+                        explicado[cod] += len(grupo) - len(nums)
+                if avisado:
+                    avisado_na_sessao += len(grupo) - len(nums)
                 R.add("Matérias", f"{rot}: indicações {faixa}, autoria {autor.title()}", f"{len(grupo)} textos",
                       f"{len(nums)} números", PENDENTE if avisado else DIVERGE,
                       "A faixa anunciada na ata não bate com a quantidade de pedidos (\"INDICA:\") escritos no grupo. "
                       "Pode ser erro de digitação na ata ou dois pedidos colados no texto. Conferir no PDF."
                       + (" O robô também detectou e avisa na página." if avisado else ""), s["ata"])
+        so_avisado = n_ind_robo != n_ind_ata and n_ind_robo - n_ind_ata == avisado_na_sessao
+        R.add("Matérias", f"{rot}: indicações (numeração oficial lida na ata)", n_ind_robo, n_ind_ata,
+              PENDENTE if so_avisado else None,
+              "O robô conta os textos lidos; a ata dá as faixas de números (ex.: 433 a 435)."
+              + (" A diferença vem só dos grupos em que a faixa não bate com os pedidos, listados abaixo."
+                 if so_avisado else ""), fonte=s["ata"])
         n_req_robo = sum(1 for m in da_sessao if m["tipo"] == "REQUERIMENTO")
         R.add("Matérias", f"{rot}: requerimentos (números distintos na ata)", n_req_robo, len(a["requerimentos"]),
               fonte=s["ata"])
@@ -298,18 +327,22 @@ def auditar(usar_cache: bool) -> tuple[Relatorio, dict]:
               fonte=s["ata"])
         itens_robo = len({o["item"] for m in da_sessao for o in m["ocorrencias"]
                           if o["sessao"] == s["cod"] and o["etapa"] == "Ordem do Dia"})
+        retirados = a["itens_retirados_sem_nome"]
+        so_retirados = retirados and itens_robo == a["itens_ordem_do_dia"] - retirados
         R.add("Matérias", f"{rot}: itens da Ordem do Dia", itens_robo, a["itens_ordem_do_dia"],
-              detalhe="Contagem da expressão \"item da Ordem do Dia\" no texto da ata.", fonte=s["ata"])
+              PENDENTE if so_retirados else None,
+              "Contagem da expressão \"item da Ordem do Dia\" no texto da ata."
+              + (f" A diferença são {retirados} item(ns) retirado(s) da pauta sem o nome do projeto na ata; "
+                 "o robô avisa e não cria matéria." if so_retirados else ""), fonte=s["ata"])
 
         # por vereador
+        # Autoria conjunta ("X E Y") conta para cada autor reconhecido.
         for autor, nums in a["indicacoes"]:
-            cod = nomes.cod(autor)
-            if cod is not None:
+            for cod in {nomes.cod(x) for x in autores_da_ata(autor)} - {None}:
                 por_vereador["ind"][cod] += len(nums)
         for num, autor in a["requerimentos"].items():
             if autor and num not in req_vistos:
-                cod = nomes.cod(autor)
-                if cod is not None:
+                for cod in {nomes.cod(x) for x in autores_da_ata(autor)} - {None}:
                     por_vereador["req"][cod] += 1
             req_vistos.add(num)
         for nome, voto in a["votos"]:
@@ -325,7 +358,7 @@ def auditar(usar_cache: bool) -> tuple[Relatorio, dict]:
         portal_pres = sum(1 for s in delib if k in presenca_portal.get(s["cod"], set()))
         R.add("Por vereador", f"{v['nome']}: presença (sessões deliberativas)",
               f"{robo_pres} de {len(delib)}", f"{portal_pres} de {len(delib)}", fonte=v["fonte"])
-        ms = [m for m in D["materias"] if m["vereador"] == k]
+        ms = [m for m in D["materias"] if k in [m["vereador"], *m.get("coautores", [])]]  # coautoria conta para cada um
         ind_robo, ind_portal = sum(1 for m in ms if m["tipo"] == "INDICACAO"), por_vereador["ind"][k]
         so_avisado = ind_robo != ind_portal and ind_robo - ind_portal == explicado[k]
         R.add("Por vereador", f"{v['nome']}: indicações", ind_robo, ind_portal,
@@ -383,7 +416,7 @@ def valor_do_robo(D: dict, data: str, nome: str, campo: str):
         return sum(1 for vt in D["votacoes"] if vt["sessao"] == s["cod"] for x in vt["votos"]
                    if x["vereador"] == v["cod"] and x["voto"] != "AUSENTE")
     tipo = {"indicacoes": "INDICACAO", "requerimentos": "REQUERIMENTO"}[campo]
-    return sum(1 for m in D["materias"] if m["vereador"] == v["cod"] and m["tipo"] == tipo
+    return sum(1 for m in D["materias"] if v["cod"] in [m["vereador"], *m.get("coautores", [])] and m["tipo"] == tipo
                and any(o["sessao"] == s["cod"] for o in m["ocorrencias"]))
 
 

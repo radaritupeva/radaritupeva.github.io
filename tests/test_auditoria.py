@@ -9,13 +9,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "auditoria"))
 
-from auditar_dados import DIVERGE, PENDENTE, Nomes, Relatorio, entradas, ler_ata, norm, numeros_da_faixa  # noqa: E402
+from auditar_dados import (DIVERGE, PENDENTE, Nomes, Relatorio, autores_da_ata, entradas, ler_ata, norm,
+                           numeros_da_faixa)  # noqa: E402
 
 VEREADORES = [
     {"cod": 1, "nome": "Primo do Hortênsia", "nome_completo": "Everaldo Moreira de Freitas"},
     {"cod": 2, "nome": "Ezequiel", "nome_completo": "Ezequiel Alves de Oliveira"},
     {"cod": 3, "nome": "Chicão do Direto", "nome_completo": "Francisco Rodrigues da Costa"},
     {"cod": 4, "nome": "Josi Moura", "nome_completo": "Gelzileide de Araujo Moura"},
+    {"cod": 5, "nome": "Juba", "nome_completo": "Vincenzo Epifanio Junior"},
 ]
 
 
@@ -48,6 +50,10 @@ class TestNomes(unittest.TestCase):
         self.assertEqual(self.n.cod("FRANCISCO RODRIGO DA COSTA"), 3)
         self.assertIn("FRANCISCO RODRIGO DA COSTA", self.n.aproximados)
 
+    def test_palavras_do_nome_civil_e_do_parlamentar_vao_para_pendencias(self):  # ata
+        self.assertEqual(self.n.cod("VINCENZO JUBA"), 5)
+        self.assertIn("VINCENZO JUBA", self.n.aproximados)
+
     def test_desconhecido(self):
         self.assertIsNone(self.n.cod("FULANO DE TAL"))
         self.assertEqual(self.n.sem_vinculo["FULANO DE TAL"], 1)
@@ -59,6 +65,29 @@ class TestLeituraDaAta(unittest.TestCase):
                      "E EZEQUIEL ALVES DE OLIVEIRA - PSD (ME ABSTENHO)")
         self.assertEqual(entradas(lista), [("CESAR ADRIANI FARALI", "AUSENTE"), ("EDUARDO RODRIGO CUSTODIO", "APROVO"),
                                            ("EZEQUIEL ALVES DE OLIVEIRA", "ME ABSTENHO")])
+
+    def test_entradas_sem_partido_ou_sem_parentese_final(self):  # atas de 24/02 e 01/09/2026
+        lista = norm(" CÉSAR ADRIANI FARALI (APROVO); MARCIO ALVES DOS SANTOS - REPUBLICANOS (AUSENTE; "
+                     "OSVANDO FERREIRA DOS SANTOS (APROVO) E VINCENZO EPIFANIO JUNIOR (AUSENTE)")
+        self.assertEqual(entradas(lista), [("CESAR ADRIANI FARALI", "APROVO"), ("MARCIO ALVES DOS SANTOS", "AUSENTE"),
+                                           ("OSVANDO FERREIRA DOS SANTOS", "APROVO"),
+                                           ("VINCENZO EPIFANIO JUNIOR", "AUSENTE")])
+
+    def test_autores(self):  # ata
+        self.assertEqual(autores_da_ata("PRESIDENTE MARCÃO MARCHI"), ["MARCAO MARCHI"])
+        self.assertEqual(autores_da_ata("JOSI MOURA E DA NOBRE VEREADORA JU ALBUQUERQUE"), ["JOSI MOURA", "JU ALBUQUERQUE"])
+        self.assertEqual(autores_da_ata("SIGNATÁRIOS"), [])
+
+    def test_secretario_e_erro_de_digitacao(self):  # atas de 26/05 e 25/08/2026
+        t = norm(
+            "REQUERIMENTO Nº. 81/2026, DE AUTORIA DOA NOBRE VEREADOR CHICÃO DO DIRETO, SOLICITANDO X. O PRESIDENTE: OK. "
+            "VERIFICAÇÃO DE PRESENÇA DOS SENHORES VEREADORES, ATRAVÉS DE CHAMADA, PARA O INÍCIO DA ORDEM DO DIA. "
+            "O SECRETÁRIO: CÉSAR ADRIANI FARALI - MDB (AUSENTE). O PRESIDENTE: SÉTIMO ITEM DA ORDEM DO DIA "
+            "O PROJETO FOI RETIRADO DA PAUTA A PEDIDO DO AUTOR.")
+        a = ler_ata(t)
+        self.assertEqual(a["requerimentos"], {"81/2026": "CHICAO DO DIRETO"})
+        self.assertEqual(a["chamada"], [("CESAR ADRIANI FARALI", "AUSENTE")])
+        self.assertEqual(a["itens_retirados_sem_nome"], 1)
 
     def test_ata_resumida(self):  # trechos de ata
         t = norm(

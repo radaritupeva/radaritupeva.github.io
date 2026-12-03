@@ -11,7 +11,10 @@ import re
 
 from classificacao import normalizar, tipo_da_materia
 
-RE_MATERIA = re.compile(r"PROJETO\s+(?:D[EO]\s+)?[A-ZÀ-Ü ]+?\s*N[º°O.\s]{0,4}(?P<num>[\d.]+(?:/\d{4})?)")
+# O "Nº" às vezes falta: "PROJETO DE LEI 1.819".
+RE_MATERIA = re.compile(r"PROJETO\s+(?:D[EO]\s+)?[A-ZÀ-Ü ]+?\s*(?:N[º°O.]{1,4}\s*)?(?P<num>\d[\d.]*(?:/\d{4})?)")
+# Votação de veto: "AO VETO PARCIAL À REDAÇÃO FINAL DO PROJETO DE LEI 1.819", "AO VETO TOTAL AO PROJETO DE LEI 1.085".
+RE_VETO = re.compile(r"\bVETO\s+(?P<alcance>PARCIAL|TOTAL)\b[^.]{0,60}?(?=PROJETO\b)")
 RE_AUTORIA = re.compile(r"^\s*,?\s*DE AUTORIA D[OA]S?\s+(?P<autor>.+)$")
 # Referências citadas depois da matéria principal: emendas ("DA EMENDA MODIFICATIVA Nº 02") e projetos.
 RE_REFERENCIA = re.compile(
@@ -40,11 +43,21 @@ def nome_do_autor(autor: str) -> str:
     return re.sub(r"^(NOBRES?\s+)?VEREADOR(A|ES|AS)?\s+", "", autor.strip())
 
 
+# " E ", " E VEREADOR ", " E DA NOBRE VEREADORA " entre dois nomes de autores
+RE_COAUTOR = re.compile(r"\s+E\s+(?:D[AO]S?\s+)?(?:NOBRES?\s+)?(?:VEREADOR(?:A|ES|AS)?\s+)?", re.I)
+
+
+def separar_coautores(nomes: str) -> list[str]:
+    """'MARCIO GALLO E PRIMO DO HORTÊNSIAS' -> ['MARCIO GALLO', 'PRIMO DO HORTÊNSIAS'].
+    'VEREADOR EZEQUIEL ALVES E VEREADOR CHICÃO DO DIRETO' -> ['EZEQUIEL ALVES', 'CHICÃO DO DIRETO']."""
+    return [x.strip() for x in RE_COAUTOR.split(nome_do_autor(nomes)) if x.strip()]
+
+
 def _chave_simples(titulo: str) -> str:
     t = normalizar(titulo)
     t = re.sub(r"^PROJETO\s+(DE\s+)?", "", t)
     t = re.sub(r"(\d)\.(\d)", r"\1\2", t)  # 1.864 == 1864
-    t = re.sub(r"\s*N[O°º.\s]*(\d)", r" N \1", t)
+    t = re.sub(r"\s*(?:\bN[O°º.\s]*|\s)(\d)", r" N \1", t)  # "LEI Nº 1.819" == "LEI 1.819"
     return re.sub(r"\b0+(\d)", r"\1", t)  # Nº 01 == Nº 1
 
 
@@ -67,6 +80,19 @@ def materia_do_item(descricao: str) -> dict | None:
     if not m:
         return None
     titulo = m.group(0).strip()
+    veto = RE_VETO.search(descricao)
+    if veto and veto.end() == m.start():  # o veto se refere a este projeto
+        # O que se vota é o veto do prefeito, não o projeto. O "DE AUTORIA ..." que vem depois é do projeto.
+        alcance = veto.group("alcance").lower()
+        projeto = titulo[:1] + titulo[1:].lower()
+        return {
+            "titulo": f"Veto {alcance} ao {projeto}",
+            "tipo": "VETO",
+            "texto": descricao[veto.start():].strip(),
+            "autor_na_ata": "Prefeito (autor do veto)",
+            "tipo_de_autor": "executivo",
+            "chave": f"VETO {veto.group('alcance')} | {_chave_simples(titulo)}",
+        }
     resto = descricao[m.end():]
     autor = None
     a = RE_AUTORIA.match(resto)

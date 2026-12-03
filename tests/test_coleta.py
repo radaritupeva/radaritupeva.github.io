@@ -10,7 +10,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "scraper"))
 
-from poc_vereador import ler_chamada  # noqa: E402
+from poc_vereador import Parlamentar, analisar_ata, casa_nome, ler_chamada, ler_votos  # noqa: E402
 from validar_dados import validar  # noqa: E402
 
 DADOS = RAIZ / "site" / "dados" / "radar.json"
@@ -25,8 +25,51 @@ class TestChamada(unittest.TestCase):
                          [("CÉSAR ADRIANI FARALI", "PRESENTE"), ("EZEQUIEL ALVES DE OLIVEIRA", "AUSENTE"),
                           ("JOEL DA CONCEIÇÃO SILVA", "AUSENTE")])
 
+    def test_secretario_e_parentese_faltando(self):  # ata de 01/09/2026, resumida
+        t = ("VERIFICAÇÃO DE PRESENÇA DOS SENHORES VEREADORES, ATRAVÉS DE CHAMADA, PARA O INÍCIO DA ORDEM DO DIA. "
+             "O SECRETÁRIO: JOSÉ CIRINEU FILHO - PL (PRESENTE); MARCIO ALVES DOS SANTOS - REPUBLICANOS (AUSENTE; "
+             "MARCO ANTONIO MARCHI - PSD (PRESENTE). O SECRETÁRIO: SENHOR PRESIDENTE, 9 VEREADORES. O PRESIDENTE: OK.")
+        self.assertEqual([(e["nome_na_ata"], e["marca"]) for e in ler_chamada(t)],
+                         [("JOSÉ CIRINEU FILHO", "PRESENTE"), ("MARCIO ALVES DOS SANTOS", "AUSENTE"),
+                          ("MARCO ANTONIO MARCHI", "PRESENTE")])
+
     def test_sem_chamada(self):
         self.assertIsNone(ler_chamada("AUDIÊNCIA PÚBLICA SOBRE O ORÇAMENTO. O PRESIDENTE: ABERTA A AUDIÊNCIA."))
+
+
+class TestVotos(unittest.TestCase):
+    def test_voto_sem_partido(self):  # ata de 24/02/2026
+        v = ler_votos(" CÉSAR ADRIANI FARALI (APROVO); OSVANDO FERREIRA DOS SANTOS (APROVO) E VINCENZO EPIFANIO JUNIOR (AUSENTE)")
+        self.assertEqual([(x["nome_na_ata"], x["voto"]) for x in v],
+                         [("CÉSAR ADRIANI FARALI", "APROVO"), ("OSVANDO FERREIRA DOS SANTOS", "APROVO"),
+                          ("VINCENZO EPIFANIO JUNIOR", "AUSENTE")])
+
+    def test_nova_chamada_no_meio_do_item_nao_corta_a_votacao(self):  # ata de 30/06/2026, resumida
+        t = ("O PRESIDENTE: SEGUNDO ITEM DA ORDEM DO DIA TURNO ÚNICO AO PROJETO DE LEI COMPLEMENTAR Nº 682. "
+             "O PRESIDENTE: SOLICITO A PRIMEIRA SECRETÁRIA QUE PROCEDA A VERIFICAÇÃO DE PRESENÇA DOS SENHORES "
+             "VEREADORES, ATRAVÉS DE CHAMADA, PARA CONTINUAR A ORDEM DO DIA. A SECRETÁRIA: JOSI - PL (PRESENTE). "
+             "O PRESIDENTE: SOLICITO À SENHORA SECRETÁRIA QUE DECLINE OS NOMES DOS SENHORES VEREADORES, QUE DEVERÃO "
+             "ANUNCIAR SEUS VOTOS APENAS DIZENDO APROVO. A SECRETÁRIA: CÉSAR ADRIANI FARALI - MDB (APROVO). "
+             "O PRESIDENTE: APROVO POR UNANIMIDADE DE 1 (UM) VOTO. O PRESIDENTE: ENCERRADA A ORDEM DO DIA SOLICITO "
+             "A VERIFICAÇÃO DE PRESENÇA DOS SENHORES VEREADORES, ATRAVÉS DE CHAMADA.")
+        item = analisar_ata(t)["ordem_do_dia"][0]
+        self.assertEqual([x["voto"] for x in item["votacao_nominal"]], ["APROVO"])
+        self.assertEqual(item["resultado"], "APROVO POR UNANIMIDADE DE 1 (UM) VOTO")
+
+
+class TestNomes(unittest.TestCase):
+    def setUp(self):
+        self.eduardo = Parlamentar(1, "Duzinho", "PL", True, "Eduardo Rodrigo Custódio")
+        self.ezequiel = Parlamentar(2, "Ezequiel", "PSD", True, "Ezequiel Alves de Oliveira")
+
+    def test_nome_e_sobrenome_do_nome_civil(self):  # ata: "EDUARDO CUSTÓDIO" e o erro "EDUARDO CÚSTODIO"
+        self.assertTrue(casa_nome("EDUARDO CUSTÓDIO", self.eduardo))
+        self.assertTrue(casa_nome("EDUARDO CÚSTODIO", self.eduardo))
+        self.assertFalse(casa_nome("EDUARDO CUSTÓDIO", self.ezequiel))
+
+    def test_palavras_fora_de_ordem_ou_a_mais_nao_bastam(self):
+        self.assertFalse(casa_nome("CUSTÓDIO EDUARDO SANTOS", self.eduardo))
+        self.assertFalse(casa_nome("EDUARDO PEREIRA CUSTÓDIO", self.eduardo))
 
 
 @unittest.skipUnless(DADOS.exists(), "rode antes scraper/gerar_dados_site.py")

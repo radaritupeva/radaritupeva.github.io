@@ -77,6 +77,8 @@ def validar(d: dict) -> list[str]:
             erros.append(f"{rot} com grupo desconhecido")
         if m.get("vereador") is not None and m["vereador"] not in cods:
             erros.append(f"{rot} com vereador desconhecido")
+        if not set(m.get("coautores", [])) <= cods or (m.get("coautores") and m.get("vereador") is None):
+            erros.append(f"{rot} com coautor desconhecido ou sem autor principal")
         if not m.get("ocorrencias"):
             erros.append(f"{rot} sem sessão de origem")
         for o in m.get("ocorrencias", []):

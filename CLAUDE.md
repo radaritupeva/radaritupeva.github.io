@@ -68,8 +68,9 @@ C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\poc_vereador.py --listar
 # coletar um vereador (saída em dados/poc/<nome>.json)
 C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\poc_vereador.py --vereador "Josi Moura" --sessoes 6
 
-# gerar os dados do site (todos os vereadores) em site/dados/radar.json
-C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\gerar_dados_site.py --sessoes 6
+# gerar os dados do site (todos os vereadores, sessões desde 01/01/2026) em site/dados/radar.json
+# o workflow usa a data em DESDE, no topo de deploy.yml; --sessoes N usa apenas as N mais recentes
+C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\gerar_dados_site.py --desde 01/01/2026
 
 # conferir a estrutura do JSON (a mesma checagem que barra o deploy)
 C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\validar_dados.py

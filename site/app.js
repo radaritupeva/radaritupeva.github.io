@@ -75,7 +75,7 @@ function resumo(cod) {
   return {
     sessoes: delib.length,
     presencas: delib.filter((s) => s.presentes.includes(cod)).length,
-    materias: D.materias.filter((m) => m.vereador === cod),
+    materias: D.materias.filter((m) => autores(m).includes(cod)),  // coautoria conta para cada autor
     // todas as votações nominais em que o nome aparece, inclusive como "(AUSENTE)"
     votos: D.votacoes.flatMap((vt) =>
       vt.votos.filter((v) => v.vereador === cod).map((v) => ({ vt, voto: v.voto }))),
@@ -137,10 +137,15 @@ function numeroDaMateria(m) {
   return "Indicação";
 }
 
+/** Vereadores autores da matéria: o primeiro citado na ata e os coautores ("X E Y"). */
+const autores = (m) => (m.vereador != null ? [m.vereador, ...(m.coautores || [])] : []);
+
 function autoria(m) {
-  if (m.vereador != null) {
-    const v = porCod.get(m.vereador);
-    return h("a", { href: `#/vereador/${v.cod}` }, v.nome);
+  const cods = autores(m);
+  if (cods.length) {
+    return [cods.length > 1 ? "Autoria conjunta: " : null,
+      cods.map((c, i) => [i ? (i === cods.length - 1 ? " e " : ", ") : "",
+        h("a", { href: `#/vereador/${c}` }, porCod.get(c).nome)])];
   }
   if (m.tipo_de_autor === "nao_informado") return "Autoria não informada neste trecho da ata";
   return `Autoria na ata: ${m.autor_na_ata}`;
@@ -148,7 +153,8 @@ function autoria(m) {
 
 function cardMateria(m, comAutor) {
   return h("li", { class: "card" },
-    comAutor ? h("p", { class: "meta" }, autoria(m)) : null,
+    // na página do vereador o autor é óbvio, exceto na autoria conjunta
+    comAutor || autores(m).length > 1 ? h("p", { class: "meta" }, autoria(m)) : null,
     h("p", { class: "meta" }, h("strong", {}, numeroDaMateria(m))),
     m.numero_inferido ? h("p", { class: "calculo" }, "Número atribuído pelo Radar segundo a ordem de leitura na ata.") : null,
     m.faixa_diverge ? h("p", { class: "calculo" },
@@ -263,7 +269,8 @@ function telaVereador(cod, secao) {
       "Indicações, requerimentos, moções e projetos em que a ata registra este vereador como autor. ",
       "Os grupos seguem as mesmas regras para todos os vereadores: ",
       h("a", { href: "#/sobre/regras" }, "veja as regras"), ". ",
-      "Matérias assinadas em conjunto (\"vereadores signatários\") não aparecem aqui porque a ata não lista os nomes."),
+      "Matérias com mais de um autor citado pelo nome contam para cada um deles. ",
+      "Matérias dos \"vereadores signatários\" não aparecem aqui porque a ata não lista os nomes."),
     blocoGrupos(r.materias, { abrir: grupoAberto }),
 
     // Votações

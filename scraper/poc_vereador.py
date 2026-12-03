@@ -211,12 +211,12 @@ def texto_da_ata(c: Cliente, url: str) -> str:
 
 RE_GRUPO_IND = re.compile(
     r"INDICA[CÇ](?:[OÕ]ES|[AÃ]O):\s*(?P<nums>[\d\sAE,]+?)\.\s*AUTORIA:\s*(?P<autor>.+?)\s+INDICAM?:"
-    r"(?P<corpo>.*?)(?=INDICA[CÇ](?:[OÕ]ES|[AÃ]O):|\bO PRESIDENTE:|\bA SECRET[AÁ]RIA:|$)"
+    r"(?P<corpo>.*?)(?=INDICA[CÇ](?:[OÕ]ES|[AÃ]O):|\bO PRESIDENTE:|\b(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):|$)"
 )
 RE_REQ = re.compile(
-    r"REQUERIMENTO N[º°O.\s]{0,4}(?P<num>\d+/\d{4}),?\s*DE AUTORIA D[OA]S? NOBRES? VEREADOR(?:A|ES|AS)?\s+"
-    r"(?P<autor>.+?),\s*(?P<ementa>.+?)\.\s*O PRESIDENTE:(?P<resto>.*?)"
-    r"(?=\bA SECRET[AÁ]RIA:|ITEM DA ORDEM DO DIA|$)"
+    r"REQUERIMENTO N[º°O.\s]{0,4}(?P<num>\d+/\d{4}),?\s*DE AUTORIA D(?:[OA]S?|OA) NOBRES? VEREADOR(?:A|ES|AS)?\s+"
+    r"(?P<autor>.+?)(?:,\s*|\s+(?=SOLICITANDO\b))(?P<ementa>.+?)\.\s*O PRESIDENTE:(?P<resto>.*?)"
+    r"(?=\b(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):|ITEM DA ORDEM DO DIA|$)"
 )
 # Ordinal simples ou composto ("DÉCIMO PRIMEIRO"); a vírgula depois de "DIA" nem sempre aparece.
 RE_ITEM = re.compile(
@@ -225,14 +225,15 @@ RE_ITEM = re.compile(
 # Lista de "projetos adentrados" (protocolados): "PROTOCOLO Nº 20260856 PROJETO DE LEI Nº 1.865 AUTORIA: PREFEITO ..."
 RE_ADENTRADO = re.compile(
     r"PROTOCOLO N[º°O.\s]{0,4}(?P<protocolo>\d+)\s+(?P<materia>PROJETO\s.+?N[º°O.\s]{0,4}[\d.]+(?:/\d{4})?)\s+"
-    r"AUTORIA:\s*(?P<resto>.+?)(?=PROTOCOLO N[º°O.\s]{0,4}\d|INDICA[CÇ](?:[OÕ]ES|[AÃ]O):|\bO PRESIDENTE:|\bA SECRET[AÁ]RIA:|$)"
+    r"AUTORIA:\s*(?P<resto>.+?)(?=PROTOCOLO N[º°O.\s]{0,4}\d|INDICA[CÇ](?:[OÕ]ES|[AÃ]O):|\bO PRESIDENTE:|\b(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):|$)"
 )
 # Votação nominal: só o trecho entre "ANUNCIAR SEUS VOTOS" e o próximo "O PRESIDENTE:".
-RE_BLOCO_VOTOS = re.compile(r"ANUNCIAR SEUS VOTOS.*?A SECRET[AÁ]RIA:(?P<lista>.*?)\bO PRESIDENTE:")
-# Uma entrada da lista de votação: "NOME CIVIL - PARTIDO (VOTO)".
+RE_BLOCO_VOTOS = re.compile(r"ANUNCIAR SEUS VOTOS.*?(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):(?P<lista>.*?)\bO PRESIDENTE:")
+# Uma entrada da lista de votação: "NOME CIVIL - PARTIDO (VOTO)". Algumas atas omitem o partido
+# ("NOME CIVIL (VOTO)", ex.: 24/02/2026).
 RE_VOTO = re.compile(
-    r"^\s*(?P<nome>[A-ZÀ-Ü][A-ZÀ-Ü .']+?)\s*(?:\([A-Z]+\)\s*)?-\s*"
-    r"(?P<partido>[A-ZÀ-Ü]+)\s*\((?P<voto>APROVO|REJEITO|ME ABSTENHO|ABSTEN[CÇ][AÃ]O|AUSENTE)\)"
+    r"^\s*(?P<nome>[A-ZÀ-Ü][A-ZÀ-Ü .']+?)\s*(?:\([A-Z]+\)\s*)?(?:-\s*"
+    r"(?P<partido>[A-ZÀ-Ü]+)\s*)?\((?P<voto>APROVO|REJEITO|ME ABSTENHO|ABSTEN[CÇ][AÃ]O|AUSENTE)\)?"
 )
 # Entradas separadas por ";", "," ou ") E " (antes do último nome).
 RE_SEPARA_VOTOS = re.compile(r"[;,]|(?<=\))\s+E\s+")
@@ -246,15 +247,16 @@ def ler_votos(lista: str) -> list[dict]:
             votos.append({"nome_na_ata": v.group("nome").strip(), "partido_na_ata": v.group("partido"),
                           "voto": v.group("voto")})
     return votos
-RE_RESULTADO = re.compile(r"(APROVAD[OA]|REJEITAD[OA])[^.]*")
+# "APROVO POR UNANIMIDADE" aparece no lugar de "APROVADO" em algumas atas (texto literal mantido).
+RE_RESULTADO = re.compile(r"(APROVAD[OA]|REJEITAD[OA]|\bAPROVO POR\b)[^.]*")
 
 # Chamada nominal para o início da Ordem do Dia: é o critério de presença do Radar.
 RE_CHAMADA = re.compile(
-    r"VERIFICA[CÇ][AÃ]O DE PRESEN[CÇ]A[^.]*IN[IÍ]CIO DA ORDEM DO DIA\.\s*A SECRET[AÁ]RIA:(?P<lista>.*?)\bO PRESIDENTE:"
+    r"VERIFICA[CÇ][AÃ]O DE PRESEN[CÇ]A[^.]*IN[IÍ]CIO DA ORDEM DO DIA\.\s*(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):(?P<lista>.*?)\bO PRESIDENTE:"
 )
 RE_ENTRADA_CHAMADA = re.compile(
     r"^\s*(?P<nome>[A-ZÀ-Ü][A-ZÀ-Ü .']+?)\s*(?:\([A-ZÀ-Ü ]+\)\s*)?-\s*"
-    r"(?P<partido>[A-ZÀ-Ü]+)\s*\((?P<marca>PRESENTE|AUSENTE)\)"
+    r"(?P<partido>[A-ZÀ-Ü]+)\s*\((?P<marca>PRESENTE|AUSENTE)\)?"  # ")" às vezes falta (ata de 01/09/2026)
 )
 
 
@@ -310,8 +312,9 @@ def analisar_ata(t: str) -> dict:
     for pos, it in enumerate(marcas, start=1):
         fim = marcas[pos].start() if pos < len(marcas) else len(t)
         corpo = t[it.end():fim]
-        # o último item não pode invadir a chamada final nem o encerramento da sessão
-        corpo = re.split(r"VERIFICA[CÇ][AÃ]O DE PRESEN[CÇ]A|DECLARO ENCERRADA", corpo, maxsplit=1)[0]
+        # o último item não pode invadir a chamada final nem o encerramento da sessão; uma nova chamada
+        # "PARA CONTINUAR A ORDEM DO DIA" (vereador que chegou) fica dentro do item (ex.: 30/06/2026)
+        corpo = re.split(r"VERIFICA[CÇ][AÃ]O DE PRESEN[CÇ]A(?![^.]*CONTINUAR)|DECLARO ENCERRADA", corpo, maxsplit=1)[0]
         desc = re.split(r"\bO PRESIDENTE:", corpo, maxsplit=1)[0].strip(" .")
         bloco = RE_BLOCO_VOTOS.search(corpo)
         votos = ler_votos(bloco.group("lista")) if bloco else []
@@ -340,12 +343,20 @@ def analisar_ata(t: str) -> dict:
 
 def casa_nome(nome_na_fonte: str, p: Parlamentar, limiar: float = 0.85) -> bool:
     n = norm(re.sub(r"^VEREADORA?\s+", "", norm(nome_na_fonte)))
+    palavras = [x for x in n.split() if x not in PARTICULAS]
     for ap in p.apelidos():
         if ap and (ap in n or n in ap):
             return True
         if difflib.SequenceMatcher(None, n, ap).ratio() >= limiar:
             return True
+        # "EDUARDO CUSTODIO" -> "EDUARDO RODRIGO CUSTODIO": nome e sobrenome do nome civil, na mesma ordem
+        resto = iter(ap.split())
+        if len(palavras) >= 2 and all(x in resto for x in palavras):
+            return True
     return False
+
+
+PARTICULAS = {"DE", "DA", "DO", "DAS", "DOS", "E"}
 
 
 def encontrar(ps: list[Parlamentar], nome: str) -> Parlamentar:

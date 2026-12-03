@@ -71,6 +71,11 @@ class TestExtrairLocais(unittest.TestCase):
     def test_pedido_da_cidade_toda_fica_sem_local(self):  # ata
         self.assertEqual(nomes("CONTRATAÇÃO DE MÉDICO ESPECIALISTA EM GERIATRIA PARA ATENDIMENTO À POPULAÇÃO IDOSA"), [])
 
+    def test_bairros_do_municipio_nao_e_bairro(self):  # ata
+        self.assertEqual(nomes("MANUTENÇÃO DAS ESTRADAS DE TERRA NOS BAIRROS DO MUNICÍPIO"), [])
+        self.assertEqual(nomes("LIMPEZA NO BAIRRO DA CIDADE"), [])
+        self.assertEqual(nomes("TAPA-BURACOS NOS BAIRROS DO MUNICÍPIO DE ITUPEVA"), [])
+
     def test_mesmo_local_mesmo_id_com_e_sem_acento(self):  # exemplo
         a = extrair_locais("NO BAIRRO SANTA FÉ")[0]["id"]
         b = extrair_locais("NO BAIRRO SANTA FE")[0]["id"]

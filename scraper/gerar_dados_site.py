@@ -5,7 +5,8 @@ encontrado a um vereador e classifica cada matéria com classificacao.classifica
 a mesma função para todos.
 
 Uso:
-    python scraper/gerar_dados_site.py --sessoes 6
+    python scraper/gerar_dados_site.py --desde 01/01/2026   # todas as sessões desde a data
+    python scraper/gerar_dados_site.py --sessoes 6          # só as 6 mais recentes
 
 Falha sem gravar nada se os dados vierem incompletos ou inconsistentes.
 """
@@ -25,7 +26,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poc_vereador as sapl  # noqa: E402
 from classificacao import GRUPOS, TIPOS, classificar, regras_para_json, tipo_da_materia  # noqa: E402
 import locais  # noqa: E402
-from materias import materia_do_item, nome_do_autor, separar_autor_adentrado, tipo_de_autor  # noqa: E402
+from materias import (materia_do_item, nome_do_autor, separar_autor_adentrado, separar_coautores,  # noqa: E402
+                      tipo_de_autor)
 
 SAIDA = sapl.RAIZ / "site" / "dados" / "radar.json"
 MAX_SEM_VINCULO = 0.05  # acima disso (votos ou autorias) a leitura das atas está suspeita
@@ -50,17 +52,22 @@ class Materias:
     def adicionar(self, chave, tipo, titulo, texto, autor_na_ata, tipo_autor, ocorrencia, extra=None):
         m = self.por_chave.get(chave)
         if m is None:
-            vereador = None
+            vereador, coautores = None, []
             if tipo_autor == "vereador":
                 self.com_autor_vereador += 1
-                vereador = self.dono(nome_do_autor(autor_na_ata))
-                if vereador is None:
+                # "MARCIO GALLO E PRIMO DO HORTÊNSIAS": cada nome precisa ser de um vereador, senão ninguém leva
+                nomes = separar_coautores(nome_do_autor(autor_na_ata))
+                cods = [self.dono(x) for x in nomes]
+                if None in cods or len(set(cods)) != len(cods):
                     self.sem_vinculo += 1
                     self.alertas.append(f"Autor sem vínculo com vereador: '{autor_na_ata}' em {titulo}")
+                else:
+                    vereador, coautores = cods[0], cods[1:]
             grupo, regra = classificar(tipo, texto)  # mesma função para toda matéria, de qualquer autor
             m = self.por_chave[chave] = {
                 "id": chave, "tipo": tipo, "tipo_nome": TIPOS[tipo], "titulo": titulo, "texto": texto,
                 "autor_na_ata": autor_na_ata, "tipo_de_autor": tipo_autor, "vereador": vereador,
+                "coautores": coautores,  # outros vereadores autores da mesma matéria (a ata lista "X E Y")
                 "grupo": grupo, "regra": regra, "ocorrencias": [], **(extra or {}),
             }
         repetida = [o for o in m["ocorrencias"]
@@ -73,7 +80,8 @@ class Materias:
         return m
 
 
-def gerar(n_sessoes: int) -> dict:
+def gerar(n_sessoes: int = 6, desde: str | None = None) -> dict:
+    """Coleta as sessões a partir de `desde` (DD/MM/AAAA) ou, sem data, as `n_sessoes` mais recentes."""
     c = sapl.Cliente(usar_cache=True)
     ativos = [p for p in sapl.listar_parlamentares(c) if p.ativo]
     for p in ativos:
@@ -92,13 +100,17 @@ def gerar(n_sessoes: int) -> dict:
         return donos[nome_na_fonte]
 
     sessoes: list[sapl.Sessao] = []
-    for data in sapl.listar_datas_sessoes(c):
+    limite = datetime.strptime(desde, "%d/%m/%Y") if desde else None
+    for data in sapl.listar_datas_sessoes(c):  # da mais recente para a mais antiga
+        if limite and datetime.strptime(data, "%d/%m/%Y") < limite:
+            break
+        if not limite and len(sessoes) >= n_sessoes:
+            break
         for s in sapl.sessoes_na_data(c, data):
             sapl.detalhar_sessao(c, s)
             sessoes.append(s)
-        if len(sessoes) >= n_sessoes:
-            break
-    sessoes = sessoes[:n_sessoes]
+    if not limite:
+        sessoes = sessoes[:n_sessoes]
     if not sessoes:
         raise sapl.ColetaInvalida("nenhuma sessão coletada")
 
@@ -115,7 +127,9 @@ def gerar(n_sessoes: int) -> dict:
                 alertas.append(f"Sessão {s.cod}: '{x}' na lista de presença sem vínculo com vereador ativo")
             else:
                 presentes_sapl.append(cod)
-        if s.presentes and not presentes_sapl:
+        if s.presentes and not presentes_sapl and deliberativa:
+            # Em sessão ordinária ou extraordinária isso indica leitura quebrada. Em audiência pública
+            # a lista pode trazer só convidados ou ex-vereadores (ex.: sessão 283, 01/06/2026).
             raise sapl.ColetaInvalida(f"sessão {s.cod}: nenhum nome da lista de presença foi reconhecido")
         sessao = {
             "cod": s.cod, "data": s.data, "tipo": s.tipo, "deliberativa": deliberativa,
@@ -264,11 +278,18 @@ def validar_contra_anterior(novo: dict, forcar: bool) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Gera os dados do site.")
-    ap.add_argument("--sessoes", type=int, default=6, help="quantas sessões recentes incluir")
+    periodo = ap.add_mutually_exclusive_group()
+    periodo.add_argument("--desde", metavar="DD/MM/AAAA", help="todas as sessões a partir desta data (ex.: 01/01/2026)")
+    periodo.add_argument("--sessoes", type=int, default=6, help="quantas sessões recentes incluir (padrão: 6)")
     ap.add_argument("--forcar", action="store_true", help="ignora a comparação com a versão anterior")
     args = ap.parse_args()
+    if args.desde:
+        try:
+            datetime.strptime(args.desde, "%d/%m/%Y")
+        except ValueError:
+            ap.error("--desde precisa estar no formato DD/MM/AAAA")
     try:
-        dados = gerar(args.sessoes)
+        dados = gerar(args.sessoes, args.desde)
         validar_contra_anterior(dados, args.forcar)
     except (sapl.ColetaInvalida, urllib.error.URLError) as e:
         print(f"ERRO: coleta inválida, site/dados/radar.json NÃO foi alterado. {e}", file=sys.stderr)

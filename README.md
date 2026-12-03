@@ -28,7 +28,7 @@ O Python roda no ambiente virtual `C:\Tools\python-envs\itupeva`.
 ```powershell
 $py = "C:\Tools\python-envs\itupeva\Scripts\python.exe"
 & $py -m pip install -r requirements.txt
-& $py scraper\gerar_dados_site.py --sessoes 6      # gera site/dados/radar.json
+& $py scraper\gerar_dados_site.py --desde 01/01/2026  # gera site/dados/radar.json (ou --sessoes N: as N mais recentes)
 & $py scraper\validar_dados.py                      # confere a estrutura do JSON
 & $py -m unittest discover -s tests -v              # testes
 & $py auditoria\auditar_dados.py                   # auditoria contra o portal
@@ -45,7 +45,7 @@ Conta como presente o vereador marcado "(PRESENTE)" na chamada nominal feita no 
 
 ## Publicação automática
 
-O workflow `.github/workflows/deploy.yml` roda todos os dias às 03h17 (horário de Brasília) e também pode ser disparado manualmente na aba Actions. As etapas, em ordem:
+O workflow `.github/workflows/deploy.yml` roda todos os dias às 03h17 (horário de Brasília) e também pode ser disparado manualmente na aba Actions. Entram no site todas as sessões a partir da data em `DESDE`, no topo do workflow (atualmente, 01/01/2026). As etapas, em ordem:
 
 1. Roda os testes.
 2. Coleta os dados da Câmara (`scraper/gerar_dados_site.py`). Falha se o portal estiver fora do ar, se a leitura das atas vier inconsistente ou se o número de vereadores, sessões ou matérias cair mais de 20% em relação ao JSON publicado.
@@ -96,6 +96,7 @@ O tipo sai do título como aparece na ata (função `tipo_da_materia`).
 | Projeto de resolução | "PROJETO DE RESOLUÇÃO Nº ..." |
 | Emenda à Lei Orgânica | "PROJETO DE EMENDA A LEI ORGÂNICA MUNICIPAL DE ITUPEVA Nº 37" |
 | Emenda ou subemenda | "PROJETO DE EMENDA MODIFICATIVA Nº 01", "PROJETO DE SUBEMENDA Nº 02" |
+| Veto | "VETO PARCIAL À REDAÇÃO FINAL DO PROJETO DE LEI 1.819": veto do prefeito a projeto aprovado, votado pela Câmara. É uma matéria separada do projeto vetado. |
 | Outro | Qualquer título fora dos padrões acima |
 
 ### As regras, na ordem em que são testadas
@@ -105,13 +106,13 @@ As comparações de texto ignoram acentos e maiúsculas/minúsculas.
 | Regra | Tipo | Condição no texto | Grupo | Exemplo real |
 |---|---|---|---|---|
 | R1 | Moção | Contém congratula, aplauso, louvor, parabé(ns), pesar, condolência, homenag(em) ou reconhecimento | Homenagens | Moção 422, "de congratulações a todos os membros da Secretaria de Saúde Bucal" |
-| R2 | Moção | Qualquer outra | Outros | (nenhuma no período de teste) |
-| R3 | Requerimento | Contém "voto(s) de" seguido de pesar, congratulação, aplauso, louvor ou reconhecimento | Homenagens | (nenhum no período de teste) |
+| R2 | Moção | Qualquer outra | Outros | Moção 425, "de apelo" |
+| R3 | Requerimento | Contém "voto(s) de" seguido de pesar, congratulação, aplauso, louvor ou reconhecimento | Homenagens | (nenhum nas sessões de 2026) |
 | R4 | Requerimento | Dirigido ao plenário sobre o andamento da sessão: "ao (egrégio) plenário", inclusão na pauta ou na Ordem do Dia, regime de urgência, adiamento da discussão ou votação, retirada do projeto ou da pauta | Outros | Requerimento 191/2026, "ao egrégio plenário a inclusão do Projeto de Lei nº 1.864 ... na pauta" |
 | R5 | Requerimento | Qualquer outro | Perguntas e cobranças | Requerimento 177/2026, informações sobre o escoamento de águas pluviais na Rua Pascoal Poli |
 | R6 | Indicação | Qualquer uma | Pedidos de melhoria nos bairros | "Operação tapa-buracos no bairro Residencial Girassol" |
-| R7 | Projeto ou emenda | Título de cidadão (itupevense, honorário, emérito), medalha, comenda, honra ao mérito, "denomina", "dá denominação", denominação de rua/avenida/estrada/praça/prédio público, "institui o dia/a semana/o mês", data comemorativa, calendário oficial | Homenagens | PDL 475, "concede título de cidadão itupevense" |
-| R8 | Projeto ou emenda | Qualquer outro | Propostas de lei | PLC 692, vencimentos dos conselheiros tutelares |
+| R7 | Projeto, emenda ou veto | Título de cidadão (itupevense, honorário, emérito), medalha, comenda, honra ao mérito, "denomina", "dá denominação", denominação de rua/avenida/estrada/praça/prédio público, "institui o dia/a semana/o mês", data comemorativa, calendário oficial | Homenagens | PDL 475, "concede título de cidadão itupevense" |
+| R8 | Projeto, emenda ou veto | Qualquer outro | Propostas de lei | PLC 692, vencimentos dos conselheiros tutelares; veto parcial ao PL 1.847 |
 | R9 | Qualquer | Nenhuma regra anterior se aplicou | Outros | |
 
 As expressões regulares exatas estão no topo de `scraper/classificacao.py`.
@@ -131,7 +132,8 @@ A classificação vale para todas as matérias, mas uma matéria só aparece na 
 - "PROJETO DE MOÇÃO Nº 422, **DE AUTORIA DO NOBRE VEREADOR OSVANDO FERREIRA DOS SANTOS**" é atribuída ao vereador.
 - "EMENDA MODIFICATIVA Nº 01 AO PROJETO DE LEI Nº 1.864, DE AUTORIA DO EXECUTIVO": o autor citado é o do projeto de lei, não o da emenda. A emenda fica com autoria "não informada" e não é atribuída a ninguém.
 - Matérias "dos vereadores signatários" ou "subscreventes" não são atribuídas, porque a ata não lista os nomes.
-- Matérias do Executivo e de comissões aparecem na página da sessão, mas não na de nenhum vereador.
+- Matérias do Executivo e de comissões aparecem na página da sessão, mas não na de nenhum vereador. Vetos são sempre do prefeito.
+- **Autoria conjunta.** "DE AUTORIA DOS NOBRES VEREADORES EZEQUIEL ALVES E CHICÃO DO DIRETO": a matéria aparece na página de cada um e conta para cada um. O JSON guarda o primeiro nome em `vereador` e os demais em `coautores`. Se algum dos nomes não corresponder a exatamente um vereador, a matéria não é atribuída a ninguém e o robô emite alerta.
 
 ### Contagem sem duplicidade
 
@@ -142,7 +144,7 @@ Indicações não são juntadas: cada leitura em sessão conta como um pedido.
 ### Limites
 
 - A classificação é automática e lê texto extraído de PDF. Um texto fora do padrão pode cair no grupo errado. O texto original e o link da ata ficam sempre visíveis no site.
-- As regras R2 e R3 e parte da R7 (nomes de rua, datas) ainda não apareceram nas 6 sessões de teste. Estão cobertas por testes com exemplos escritos para esse fim.
+- A regra R3 ainda não apareceu nas sessões de 2026, e a R2 apareceu uma vez. As duas estão cobertas por testes com exemplos escritos para esse fim.
 
 ### Como mudar uma regra
 
@@ -173,7 +175,7 @@ Depois disso, há uma segunda etapa: um bairro de **duas palavras ou mais** já 
 
 Nomes de uma palavra só ("Medeiros", "Mina") só são reconhecidos quando a palavra "bairro" vem antes, porque costumam aparecer também em nomes de pessoas e de ruas.
 
-Expressões genéricas ("via pública", "Parque da Cidade") e trechos como "rua do bairro Santa Fé" não viram locais. A lista está em `NAO_SAO_LOCAIS`.
+Expressões genéricas ("via pública", "Parque da Cidade", "bairros do município") e trechos como "rua do bairro Santa Fé" não viram locais. As listas estão em `NAO_SAO_LOCAIS` e `NOMES_INVALIDOS`.
 
 ### Grafias diferentes não são juntadas
 
@@ -206,7 +208,7 @@ Um grupo de pedidos repetidos reúne **indicações e requerimentos** que têm:
 2. pelo menos um tema em comum;
 3. datas diferentes. A data de cada pedido é a da primeira sessão em que ele aparece.
 
-O autor não entra na regra, então o grupo pode juntar pedidos de vereadores diferentes. Também pode juntar pedidos parecidos, mas não idênticos: no período de teste, a quadra e o parquinho do Pacaembu I entram no mesmo tema ("Praças, parques e esporte"). Por isso o site mostra o texto de cada pedido e o link da ata. Quando a própria ata diz "reiterando", o pedido recebe uma etiqueta com essa informação.
+O autor não entra na regra, então o grupo pode juntar pedidos de vereadores diferentes. Também pode juntar pedidos parecidos, mas não idênticos: nas sessões de 2026, a quadra e o parquinho do Pacaembu I entram no mesmo tema ("Praças, parques e esporte"). Por isso o site mostra o texto de cada pedido e o link da ata. Quando a própria ata diz "reiterando", o pedido recebe uma etiqueta com essa informação.
 
 Projetos de lei e moções aparecem na busca por bairro, mas não entram no cruzamento.
 
@@ -216,7 +218,7 @@ As telas de bairros, de cada local, de busca e a página "Sobre" mostram em dest
 
 ### Limites
 
-- Pedidos que valem para a cidade toda, ou que não citam um nome de local, ficam fora da busca por bairro (57 dos 152 pedidos no período de teste). Eles continuam na busca geral, que procura qualquer palavra no texto.
+- Pedidos que valem para a cidade toda, ou que não citam um nome de local, ficam fora da busca por bairro (251 dos 618 pedidos nas sessões de 2026). Eles continuam na busca geral, que procura qualquer palavra no texto.
 - Um erro de digitação na ata cria um local separado.
 - Ruas são reconhecidas pelo nome, sem saber o bairro em que ficam.
 

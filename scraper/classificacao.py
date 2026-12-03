@@ -57,9 +57,10 @@ TIPOS = {
     "PR": "Projeto de resolução",
     "ELOM": "Projeto de emenda à Lei Orgânica",
     "EMENDA": "Emenda ou subemenda a projeto",
+    "VETO": "Veto do prefeito a projeto aprovado",
     "OUTRO": "Outro tipo",
 }
-PROJETOS = ("PL", "PLC", "PDL", "PR", "ELOM", "EMENDA")
+PROJETOS = ("PL", "PLC", "PDL", "PR", "ELOM", "EMENDA", "VETO")
 
 # Padrões aplicados ao texto SEM acentos e em maiúsculas (ver normalizar).
 HOMENAGEM_MOCAO = r"CONGRATULA|APLAUSO|LOUVOR|PARABE|PESAR|CONDOLENCIA|HOMENAG|RECONHECIMENTO"
@@ -101,11 +102,11 @@ REGRAS: list[Regra] = [
     Regra("R6", "melhorias", ("INDICACAO",), None,
           "Toda indicação."),
     Regra("R7", "homenagens", PROJETOS, HOMENAGEM_PROJETO,
-          "Projeto ou emenda que concede título de cidadão, medalha ou comenda, dá nome a rua ou prédio "
+          "Projeto, emenda ou veto que concede título de cidadão, medalha ou comenda, dá nome a rua ou prédio "
           "público, ou institui dia, semana ou data comemorativa."),
     Regra("R8", "leis", PROJETOS, None,
           "Qualquer outro projeto de lei, lei complementar, decreto legislativo, resolução, emenda à "
-          "Lei Orgânica, ou emenda a projeto."),
+          "Lei Orgânica, emenda a projeto, ou veto a projeto."),
     Regra("R9", "outros", None, None,
           "Tudo o que nenhuma regra anterior classificou."),
 ]
@@ -126,6 +127,8 @@ def tipo_da_materia(titulo: str) -> str:
         return "INDICACAO"
     if t.startswith("REQUERIMENTO"):
         return "REQUERIMENTO"
+    if t.startswith("VETO"):
+        return "VETO"
     t = re.sub(r"^PROJETO\s+(DE\s+)?", "", t)
     if t.startswith("MOCAO"):
         return "MOCAO"
