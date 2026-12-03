@@ -41,7 +41,8 @@ main.largura:not(.larga) { max-width: 760px; }
 /* Topo */
 .topo { border-bottom: 1px solid var(--borda); background: #fff; }
 .topo .largura { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; padding-top: 8px; }
-.marca { font-weight: 700; font-size: 19px; color: var(--texto); text-decoration: none; }
+.marca { display: inline-block; padding: 4px 0; line-height: 0; }
+.marca img { display: block; height: 56px; width: auto; }
 .topo nav { max-width: 100%; min-width: 0; overflow-x: auto; }
 .menu { list-style: none; display: flex; gap: 2px; margin: 0; padding: 0; overflow-x: auto; }
 .menu a {
