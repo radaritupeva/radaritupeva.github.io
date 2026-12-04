@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-04T20:08:20+00:00",
+ "gerado_em": "2026-12-04T20:45:53+00:00",
  "orgao": "PREFEITURA MUNICIPAL DE ITUPEVA",
  "ano_inicial": 2025,
  "portal": "https://transparencia.tce.sp.gov.br/municipio/itupeva",
@@ -935,7 +935,10 @@
    }
   }
  ],
- "alertas": [],
+ "alertas": [
+  "Prefeito: não foi possível ler https://itupeva.sp.gov.br/secretarias/gabinete-do-prefeito (HTTP Error 403: Forbidden); mantido o que foi publicado antes.",
+  "Vice-prefeito: não foi possível ler https://itupeva.sp.gov.br/secretarias/vice-prefeito (HTTP Error 403: Forbidden); mantido o que foi publicado antes."
+ ],
  "executivo": [
   {
    "id": "prefeito",
