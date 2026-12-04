@@ -172,7 +172,8 @@ function cardMateria(m, comAutor) {
       return h("li", {},
         `${o.etapa}, ${rotuloSessao(s).replace(/^Sessão/, "sessão")}`,
         o.resultado ? h("span", { class: "meta" }, `. Na ata: ${o.resultado}`) : null,
-        h("br"), fonte(o.fonte, "Ata da sessão (PDF)"));
+        h("br"), fonte(o.fonte, "Ata da sessão (PDF)"),
+        o.englobada ? h("p", { class: "meta" }, "Votado em conjunto com outros itens (englobadamente), como registra a ata.") : null);
     })),
     h("p", { class: "calculo" },
       `Grupo "${grupoPorId.get(m.grupo).nome}" pela `,
@@ -720,7 +721,11 @@ function telaSessao(cod) {
 
     h("h2", {}, `Votações nominais (${votacoes.length})`),
     votacoes.length ? h("ul", { class: "lista" }, votacoes.map((vt) => h("li", { class: "card" },
-      h("h3", {}, vt.titulo || `Item ${vt.item} da Ordem do Dia`),
+      h("h3", {}, vt.titulo || (vt.item != null ? `Item ${vt.item} da Ordem do Dia` : "Votação nominal")),
+      vt.contexto === "requerimento"
+        ? h("p", { class: "meta" }, "Votação de requerimento, antes da Ordem do Dia")
+        : vt.item_na_ata === null ? h("p", { class: "meta" }, "Item da Ordem do Dia sem número na ata") : null,
+      vt.englobada ? h("p", { class: "meta" }, "Votado em conjunto com outros itens (englobadamente), como registra a ata.") : null,
       vt.resultado ? h("p", { class: "meta" }, `Resultado na ata: ${vt.resultado}`) : null,
       h("details", {}, h("summary", {}, "Texto completo na ata"), h("p", { class: "texto-ata" }, vt.texto_na_ata)),
       h("table", {},
@@ -1033,13 +1038,15 @@ function telaSobre() {
         "o ano não é atualizado e continua a versão anterior."),
       h("li", {}, "Pagamentos a pessoas físicas aparecem só somados, sem nomes. O texto livre de cada despesa (histórico) não é copiado."),
       h("li", {}, "O próprio Município de Itupeva aparece como credor na folha de pagamento dos servidores. Esse valor é mostrado à parte, fora da lista de credores."),
+      h("li", {}, "Os crachás do prefeito e do vice-prefeito trazem nome, cargo e foto como estão nas páginas oficiais de cada um no site da Prefeitura, ",
+        "lidas a cada atualização. O partido não aparece porque essas páginas não o informam."),
       h("li", {}, "O Radar não compara anos, não calcula saldo entre receita e despesa e não avalia a gestão.")),
     h("p", { class: "fonte" }, fonte("https://transparencia.tce.sp.gov.br/municipio/itupeva", "Itupeva no Portal da Transparência Municipal do TCE-SP",
       "o site do Tribunal de Contas do Estado")),
 
     h("h2", {}, "Limites desta versão"),
     h("ul", {},
-      h("li", {}, `Versão de teste: cobre ${D.sessoes.length} sessões, de ${D.periodo.inicio} a ${D.periodo.fim}.`),
+      h("li", {}, `Os dados cobrem ${D.sessoes.length} sessões do mandato atual, de ${D.periodo.inicio} a ${D.periodo.fim}.`),
       h("li", {}, "As atas são lidas por um programa. Erros de digitação na ata ou na leitura do PDF podem gerar erros aqui. Em caso de dúvida, vale o documento oficial."),
       h("li", {}, "O sistema da Câmara é acessado por http (sem cadeado), porque o certificado de segurança do endereço https não é reconhecido. Os links para a fonte usam o mesmo endereço que o site da Câmara publica.")),
 
@@ -1115,6 +1122,21 @@ function barrasValor(itens, { total, serie, nome = (x) => x.nome, valor, meta = 
   }));
 }
 
+/** Crachá do prefeito ou do vice: foto, nome e cargo como estão na página oficial da Prefeitura, com o link. */
+function crachaExecutivo(x) {
+  return h("li", { class: "cracha" },
+    h("div", { class: "cracha-cab" },
+      h("span", { class: "cracha-furo", "aria-hidden": "true" }),
+      h("div", { class: "cracha-id" },
+        foto(x, "foto"),
+        h("div", {},
+          h("h3", {}, x.nome),
+          h("p", { class: "civil" }, x.cargo)))),
+    h("div", { class: "cracha-corpo" },
+      h("p", { class: "acoes" }, fonte(x.fonte, "Página oficial na Prefeitura", "o site da Prefeitura")),
+      h("p", { class: "calculo" }, fonte(x.foto.fonte, "Foto: site da Prefeitura", "o site da Prefeitura"))));
+}
+
 function secaoPf(id, titulo, ...filhos) {
   return h("section", { class: "pf-secao", id, "aria-labelledby": `${id}-titulo` },
     h("h2", { id: `${id}-titulo` }, titulo), filhos);
@@ -1162,6 +1184,10 @@ function telaPrefeitura(anoTexto) {
     h("p", { class: "intro" }, "Receitas e despesas da Prefeitura Municipal de Itupeva, como a própria Prefeitura as informou ao ",
       "Tribunal de Contas do Estado de São Paulo (TCE-SP). Não inclui a Câmara Municipal nem o Instituto de Previdência dos servidores. ",
       "Os números são somas feitas pelo Radar, conferidas com os totais publicados pelo TCE-SP."),
+    (P.executivo || []).length ? h("section", { class: "pf-executivo", "aria-label": "Prefeito e vice-prefeito" },
+      h("ul", { class: "grade-3 crachas" }, P.executivo.map(crachaExecutivo)),
+      h("p", { class: "calculo" }, "Nome, cargo e foto como publicados no site da Prefeitura. ",
+        "Os números abaixo são da Prefeitura como órgão, não de uma pessoa.")) : null,
     h("p", { class: "rotulo-peq" }, "Ano"),
     h("ul", { class: "chips" }, P.anos.map((x) => h("li", {},
       h("a", { class: "chip", href: `#/prefeitura/${x.ano}`, "aria-current": x.ano === a.ano ? "page" : null },

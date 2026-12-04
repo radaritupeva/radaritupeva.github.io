@@ -142,6 +142,10 @@ def validar_prefeitura(d: dict) -> list[str]:
                 erros.append(f"{rot}: despesas sem '{chave}'")
         if not (desp.get("credores") or {}).get("principais"):
             erros.append(f"{rot}: lista de credores vazia")
+    for x in d.get("executivo") or []:  # opcional: sem a página oficial, o card não aparece
+        foto = x.get("foto") or {}
+        if not x.get("nome") or not x.get("cargo") or not _url(x.get("fonte")) or not _url(foto.get("fonte"))                 or not (SITE / str(foto.get("arquivo"))).is_file():
+            erros.append(f"prefeitura: {x.get('cargo')} sem nome, sem link da fonte ou sem foto")
     return erros
 
 

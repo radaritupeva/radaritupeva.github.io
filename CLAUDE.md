@@ -68,9 +68,9 @@ C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\poc_vereador.py --listar
 # coletar um vereador (saída em dados/poc/<nome>.json)
 C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\poc_vereador.py --vereador "Josi Moura" --sessoes 6
 
-# gerar os dados do site (todos os vereadores, sessões desde 01/01/2026) em site/dados/radar.json
+# gerar os dados do site (todos os vereadores, sessões desde 01/01/2025, início do mandato) em site/dados/radar.json
 # o workflow usa a data em DESDE, no topo de deploy.yml; --sessoes N usa apenas as N mais recentes
-C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\gerar_dados_site.py --desde 01/01/2026
+C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\gerar_dados_site.py --desde 01/01/2025
 
 # gerar o painel da Prefeitura (arquivos do TCE-SP, desde 2025) em site/dados/prefeitura.json
 C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\prefeitura.py
@@ -108,6 +108,7 @@ No terminal do Windows, defina `PYTHONIOENCODING=utf-8` para ver os acentos corr
 - Coleta e todas as somas ficam em [scraper/prefeitura.py](scraper/prefeitura.py), com testes em [tests/test_prefeitura.py](tests/test_prefeitura.py). O navegador não soma lançamentos; só formata e calcula percentuais.
 - Fonte: arquivos "Receita Detalhada" e "Despesa Detalhada" do TCE-SP, por ano, desde `ANO_INICIAL = 2025`. Só o órgão Prefeitura entra.
 - A soma do município inteiro tem de bater ao centavo com os totais da página do TCE-SP; senão o ano mantém a versão anterior. Uma falha na coleta da Prefeitura não barra a atualização dos dados da Câmara.
+- Crachás do prefeito e do vice: `coletar_executivo()` em `prefeitura.py` lê nome (título da página) e foto das páginas oficiais da Prefeitura a cada coleta. Sem partido nem dados que a página não traga. O texto da tela diz que os números são da Prefeitura como órgão, não de uma pessoa.
 - Privacidade: pessoas físicas só somadas, sem nomes; o histórico das despesas não é copiado. A folha (credor = o próprio Município) fica fora da lista de credores.
 - Neutralidade: sem comparação entre anos, sem saldo e sem avaliação da gestão. Receita em azul e despesa em âmbar (`.s-receita`, `.s-despesa`), nunca verde ou vermelho.
 - Mudou uma regra? Atualize juntos: `prefeitura.py`, os testes, a seção "Prefeitura: receitas e despesas" do README.md e a seção "Prefeitura: receitas e despesas" de `telaSobre` em `site/app.js`.

@@ -47,6 +47,7 @@ RELATORIO = AQUI / "relatorio.md"
 AMOSTRA = AQUI / "amostra_manual.csv"
 
 BATE, DIVERGE, PENDENTE = "bate", "diverge", "pendente"
+NOTA_PALAVRA = "nome de uma palavra"
 
 
 # ---------------------------------------------------------------- leitura própria (não usa o robô)
@@ -87,20 +88,98 @@ def numeros_da_faixa(s: str) -> list[int]:
     return [int(x) for x in re.findall(r"\d+", s)]
 
 
-RE_FAIXA_IND = re.compile(r"INDICACA?O?E?S?\s*:\s*(?P<nums>[\d\s,AE]+?)\.\s*AUTORIA:\s*(?P<autor>.+?)\s+INDICAM?:")
+RE_FAIXA_IND = re.compile(r"INDICACA?O?E?S?\s*:\s*(?P<nums>[\d\s,AE]+?)\.\s*AUTORIA:\s*(?P<autor>.+?)\s*M?INDICAM?:")
 RE_REQ = re.compile(r"REQUERIMENTO\s+N\S{0,3}\s*(?P<num>\d+/\d{4}),?\s*DE AUTORIA D(?:O|A|OS|AS|OA) NOBRES? "
                     r"(?P<vereador>VEREADOR(?:A|ES|AS)?)\s+(?P<autor>.+?)(?:,|\s+SOLICITANDO\b)")
-RE_CHAMADA = re.compile(r"VERIFICACAO DE PRESENCA[^.]*INICIO DA ORDEM DO DIA\.\s*(?:A SECRETARIA|O SECRETARIO):(?P<lista>.*?)O PRESIDENTE:")
+# "A PRESIDENTE:" quando a sessão é presidida por mulher (ata 261)
+RE_CHAMADA = re.compile(r"VERIFICACAO DE PRESENCA[^.]*INICIO DA ORDEM DO DIA\.\s*(?:A SECRETARIA|O SECRETARIO):(?P<lista>.*?)\b(?:O|A) PRESIDENTE:")
+# "O PRESIDENTE: DÉCIMO TERCEIRO ITEM DA ORDEM DO DIA ..." (anúncio do presidente); o grupo é o ordinal
+RE_ITEM_DO_PRESIDENTE = re.compile(r"\b(?:O|A) PRESIDENTE: ((?:[A-Z]+ ){1,4}?)(?:ITEM|ITENS) DA ORDEM DO DIA(\s+O PROJETO FOI RETIRADO)?")
+# "O PRESIDENTE: TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO DE EMENDA SUPRESSIVA Nº 01" (ata 247): item sem
+# ordinal. Só conta quando o presidente anuncia direto "TURNO ÚNICO", sem ordinal antes (senão contaria em dobro).
+RE_ITEM_SEM_NUMERO = re.compile(r"\b(?:O|A) PRESIDENTE: TURNO UNICO DE DISCUSSAO E VOTACAO\b")
+# "O PRESIDENTE: ÚNICO ITEM DA ORDEM DO DIA, ELEIÇÃO DA MESA DIRETORA..." (posse, ata 241): não é matéria
+RE_ELEICAO_MESA = re.compile(r"\s*,?\s*ELEICAO DA MESA")
+# valor de cada ordinal, para contar faixas ("PRIMEIRO AO TERCEIRO ITEM" = 3 itens, ata 258)
+ORDINAL_VALOR = {"PRIMEIRO": 1, "PRIMEIRA": 1, "UNICO": 1, "UNICA": 1, "SEGUNDO": 2, "SEGUNDA": 2,
+                 "TERCEIRO": 3, "TERCEIRA": 3, "TECEIRO": 3, "QUARTO": 4, "QUARTA": 4, "QUINTO": 5, "QUINTA": 5,
+                 "SEXTO": 6, "SEXTA": 6, "SETIMO": 7, "SETIMA": 7, "OITAVO": 8, "OITAVA": 8, "NONO": 9, "NONA": 9,
+                 "DECIMO": 10, "DECIMA": 10, "VIGESIMO": 20, "VIGESIMA": 20, "TRIGESIMO": 30, "TRIGESIMA": 30}
+# palavras que podem compor o ordinal (sem acento); "TECEIRO" é grafia da ata 297
+ORDINAIS = {"PRIMEIRO", "PRIMEIRA", "SEGUNDO", "SEGUNDA", "TERCEIRO", "TERCEIRA", "TECEIRO", "QUARTO", "QUARTA",
+            "QUINTO", "QUINTA", "SEXTO", "SEXTA", "SETIMO", "SETIMA", "OITAVO", "OITAVA", "NONO", "NONA", "DECIMO",
+            "DECIMA", "VIGESIMO", "VIGESIMA", "TRIGESIMO", "TRIGESIMA", "UNICO", "UNICA", "E"}
+
+
+def itens_anunciados(t: str) -> list[re.Match]:
+    """Só os itens que o presidente anuncia. Menções como 'PEDIU PARA SER RETIRADO O QUARTO ITEM DA ORDEM DO DIA'
+    (ata 252) não têm 'PRESIDENTE:' antes e ficam de fora."""
+    return [m for m in RE_ITEM_DO_PRESIDENTE.finditer(t)
+            if all(p in ORDINAIS or p == "AO" for p in m.group(1).split())]
+
+
+def valor_ordinal(palavras: list[str]) -> int | None:
+    """['DECIMO', 'TERCEIRO'] -> 13; ['PRIMEIRO', 'E', 'UNICO'] -> None (não é faixa que a leitura saiba somar)."""
+    if not palavras or any(p not in ORDINAL_VALOR and p != "E" for p in palavras):
+        return None
+    valores = [ORDINAL_VALOR[p] for p in palavras if p != "E"]
+    if len(valores) == 1:
+        return valores[0]
+    if len(valores) == 2 and valores[0] >= 10 and valores[1] < 10:
+        return valores[0] + valores[1]
+    return None
+
+
+def quantos_itens(grupo: str) -> int:
+    """'PRIMEIRO AO TERCEIRO' -> 3 (faixa anunciada de uma vez, ata 258); 'QUARTO' -> 1."""
+    palavras = grupo.split()
+    if "AO" in palavras:
+        i = palavras.index("AO")
+        a, b = valor_ordinal(palavras[:i]), valor_ordinal(palavras[i + 1:])
+        if a and b and a <= b < a + 100:
+            return b - a + 1
+    return 1
+
+
+def contar_itens(t: str) -> dict:
+    """Itens da Ordem do Dia anunciados pelo presidente, sem a eleição da Mesa (posse, ata 241)."""
+    total = retirados = eleicao = 0
+    for m in itens_anunciados(t):
+        q = quantos_itens(m.group(1))
+        if RE_ELEICAO_MESA.match(t, m.end()):
+            eleicao += q
+            continue
+        total += q
+        if m.group(2):
+            retirados += q
+    total += len(RE_ITEM_SEM_NUMERO.findall(t))
+    return {"total": total, "retirados": retirados, "eleicao_mesa": eleicao}
+RE_VOTACAO = re.compile(r"ANUNCIAR SEUS VOTOS(?P<corpo>.*?)\b(?:O|A) PRESIDENTE:")
 # "NOME - PARTIDO (MARCA)"; o partido falta em algumas atas
-RE_ENTRADA = re.compile(r"^\s*(?P<nome>[A-Z][A-Z .']+?)\s*(?:\([A-Z ]+\)\s*)?(?:-\s*[A-Z]+\s*)?\((?P<marca>[A-Z ]+?)\s*(?:\)|$)")
+RE_ENTRADA = re.compile(r"^\s*(?P<nome>[A-Z][A-Z .']+?)\s*(?:\([A-Z ]+\)\s*)?(?:-\s*[A-Z]+\s*)?\(+(?P<marca>[A-Z ]+?)\s*(?:\)|$)")
+# cabeçalho do PDF no meio do texto: "EZEQUIEL ALVES - Itupeva -SP DE OLIVEIRA - PSD (APROVO)" (ata 243)
+RE_SEDE = re.compile(r"\s*-\s*ITUPEVA\s*-\s*SP\b")
+
+
+def sem_sede(s: str) -> str:
+    """Tira o cabeçalho do PDF que pode cair no meio de um nome, sem deixar espaço sobrando."""
+    return re.sub(r"\s+", " ", RE_SEDE.sub(" ", s)).strip()
 VOTOS_DADOS = {"APROVO", "REJEITO", "ME ABSTENHO", "ABSTENCAO"}
+
+
+def lista_de_votos(corpo: str) -> str:
+    """Texto que vem depois de 'A SECRETÁRIA:'. Sem esse nome antes da lista, a lista começa depois de
+    'ME ABSTENHO.' (ata 240: '...OU ME ABSTENHO. CÉSAR ADRIANI FARALI - MDB (APROVO); ...')."""
+    m = re.search(r"(?:A|O) SECRETARI[AO]:", corpo) or re.search(r"ME ABSTENHO\.", corpo)
+    return corpo[m.end():] if m else corpo
 
 
 def autores_da_ata(texto: str) -> list[str]:
     """'VEREADOR X E VEREADOR Y' ou 'X E DA NOBRE VEREADORA Y' -> ['X', 'Y']. Lista vazia para autoria
     coletiva sem nomes ('VEREADORES SIGNATÁRIOS')."""
     # "VEREADOR PRESIDENTE MARCAO MARCHI": o cargo não faz parte do nome
-    t = re.sub(r"^(?:NOBRES?\s+)?(?:VEREADOR(?:A|ES|AS)?\s+)?(?:PRESIDENTE\s+)?", "", norm(texto))
+    t = sem_sede(norm(texto))
+    t = re.sub(r"^(?:NOBRES?\s+)?(?:VEREADOR(?:A|ES|AS)?\s+)?(?:PRESIDENTE\s+)?", "", t)
     if re.search(r"SIGNATARI|SUBSCREVENT", t):
         return []
     return [x for x in re.split(r"\s+E\s+(?:D[AO]S?\s+)?(?:NOBRES?\s+)?(?:VEREADOR(?:A|ES|AS)?\s+)?", t) if x]
@@ -109,7 +188,9 @@ def autores_da_ata(texto: str) -> list[str]:
 def entradas(lista: str) -> list[tuple[str, str]]:
     """'FULANO - PL (APROVO); BELTRANO - MDB (AUSENTE) E CICRANO - PSD (APROVO)' -> [(nome, marca)]."""
     out = []
-    for pedaco in re.split(r"[;,]|(?<=\))\s+E\s+", lista):
+    # ";" entre as entradas às vezes falta: "MARCO ANTONIO MARCHI - PSD (APROVO) CÉSAR ADRIANI FARALI - MDB (APROVO);" (atas 253, 255, 262)
+    lista = sem_sede(lista)
+    for pedaco in re.split(r"[;,]|(?<=\))\s+E\s+|(?<=\))\s+(?=[A-Z][A-Z .']+\s*[-(])", lista):
         m = RE_ENTRADA.match(pedaco)
         if m:
             out.append((m.group("nome").strip(), m.group("marca").strip()))
@@ -120,7 +201,8 @@ def ler_ata(t: str) -> dict:
     """Totais contados direto no texto da ata."""
     indicacoes = []  # (autor, [números])
     for m in RE_FAIXA_IND.finditer(t):
-        autor = re.sub(r"^VEREADOR(?:A|ES|AS)?\s+", "", m.group("autor").strip())
+        autor = sem_sede(m.group("autor"))
+        autor = re.sub(r"^VEREADOR(?:A|ES|AS)?\s+", "", autor)
         indicacoes.append((autor, numeros_da_faixa(m.group("nums"))))
     reqs = {}
     for m in RE_REQ.finditer(t):
@@ -128,18 +210,23 @@ def ler_ata(t: str) -> dict:
         reqs.setdefault(m.group("num"), m.group("autor").strip() if autores_da_ata(m.group("autor")) else None)
     chamada = RE_CHAMADA.search(t)
     votos = []  # (nome civil, voto) em todas as votações nominais
-    for bloco in re.finditer(r"ANUNCIAR SEUS VOTOS.*?(?:A SECRETARIA|O SECRETARIO):(?P<lista>.*?)O PRESIDENTE:", t):
-        votos += [(n, v) for n, v in entradas(bloco.group("lista")) if v in VOTOS_DADOS | {"AUSENTE"}]
+    for bloco in RE_VOTACAO.finditer(t):
+        votos += [(n, v) for n, v in entradas(lista_de_votos(bloco.group("corpo"))) if v in VOTOS_DADOS | {"AUSENTE"}]
+    itens = contar_itens(t)
     return {
         "indicacoes": indicacoes,
         "requerimentos": reqs,
         "chamada": entradas(chamada.group("lista")) if chamada else None,
         "votacoes_nominais": len(re.findall(r"ANUNCIAR SEUS VOTOS", t)),
-        "votos_dados_no_texto": len(re.findall(r"\((?:APROVO|REJEITO|ME ABSTENHO|ABSTENCAO)\)", t)),
+        "votos_dados_no_texto": len(re.findall(r"\(+(?:APROVO|REJEITO|ME ABSTENHO|ABSTENCAO)\)", t)),
         "votos": votos,
-        "itens_ordem_do_dia": len(re.findall(r"ITEM DA ORDEM DO DIA", t)),
+        # só o que o presidente anuncia ("O PRESIDENTE: QUARTO ITEM DA ORDEM DO DIA"); menções como
+        # "PEDIU PARA SER RETIRADO O QUARTO ITEM DA ORDEM DO DIA" (ata 252) não contam
+        "itens_ordem_do_dia": itens["total"],
         # "SÉTIMO ITEM DA ORDEM DO DIA O PROJETO FOI RETIRADO DA PAUTA": a ata não diz qual projeto
-        "itens_retirados_sem_nome": len(re.findall(r"ITEM DA ORDEM DO DIA\s+O PROJETO FOI RETIRADO", t)),
+        "itens_retirados_sem_nome": itens["retirados"],
+        # eleição da Mesa na posse (ata 241): fica fora da contagem, não é matéria
+        "itens_eleicao_mesa": itens["eleicao_mesa"],
     }
 
 
@@ -153,8 +240,17 @@ class Nomes:
     def __init__(self, vereadores: list[dict]):
         self.chaves = [(norm(v["nome"]), v["cod"]) for v in vereadores] + \
                       [(norm(v["nome_completo"]), v["cod"]) for v in vereadores]
+        self.parlamentares = [(norm(v["nome"]), v["cod"]) for v in vereadores]
         self.aproximados: dict[str, tuple[int, str]] = {}
         self.sem_vinculo: Counter = Counter()
+
+    def palavra_solta(self, nome: str) -> bool:
+        """Nome de uma palavra só ('PRIMO', 'CHICAO') que é a primeira palavra do nome parlamentar de um ÚNICO
+        vereador e não é nome exato. Liga por aproximação: vai para as pendências."""
+        n = norm(nome)
+        if not n or " " in n or any(chave == n for chave, _ in self.chaves):
+            return False
+        return len({cod for chave, cod in self.parlamentares if chave.split()[0] == n}) == 1
 
     def cod(self, nome: str) -> int | None:
         n = norm(nome)
@@ -164,6 +260,11 @@ class Nomes:
             for chave, cod in self.chaves:
                 if chave == parte:
                     return cod
+        # "PRIMO", "CHICAO": nome de uma palavra só, ligado ao vereador de mesmo primeiro nome parlamentar
+        if self.palavra_solta(n):
+            cod = next(c for chave, c in self.parlamentares if chave.split()[0] == n)
+            self.aproximados[n] = (cod, NOTA_PALAVRA)
+            return cod
         # "EZEQUIEL ALVES": início de um só nome civil -> aproximado, vai para as pendências
         inicio = {cod for chave, cod in self.chaves if len(n.split()) >= 2 and chave.startswith(n + " ")}
         if len(inicio) == 1:
@@ -205,6 +306,17 @@ class Relatorio:
         return [i for i in self.itens if i["status"] == status]
 
 
+def conferir_com_palavras(robo: int, total: int, sw: int, nome: str) -> tuple[str, str]:
+    """Contagem por vereador. 'total' é o portal com os nomes de uma palavra ligados (sw casos). Se a diferença
+    com o robô for exatamente esses casos, a linha vai para pendentes, não para divergência."""
+    if not sw:
+        return (BATE if robo == total else DIVERGE), ""
+    obs = (f"Inclui {sw} caso(s) de nome de uma palavra na ata, ligado(s) a {nome} por aproximação; conferir.")
+    if robo in (total, total - sw):
+        return PENDENTE, obs
+    return DIVERGE, ""
+
+
 def auditar(usar_cache: bool) -> tuple[Relatorio, dict]:
     D = json.loads(DADOS.read_text(encoding="utf-8"))
     c = Cliente(usar_cache=usar_cache)
@@ -240,7 +352,22 @@ def auditar(usar_cache: bool) -> tuple[Relatorio, dict]:
 
     # 3. Cada sessão: presença (HTML) e totais da ata (PDF)
     presenca_portal: dict[int, set[int]] = {}
+    presenca_sw: dict[int, set[int]] = {}  # sessão -> vereadores ligados por nome de uma palavra
     por_vereador = {k: defaultdict(int) for k in ("ind", "req", "votos")}
+    sw_vereador = {k: defaultdict(int) for k in ("ind", "req", "votos")}  # quanto de cada conta veio de nome de uma palavra
+
+    def cods_de(lista: list[str]) -> dict[int, bool]:
+        """cod -> se algum nome que levou a ele é de uma palavra só."""
+        out: dict[int, bool] = {}
+        for x in lista:
+            cod = nomes.cod(x)
+            if cod is not None:
+                out[cod] = out.get(cod, False) or nomes.palavra_solta(x)
+        return out
+
+    def sw_de(lista: list[str]) -> set[int]:
+        return {nomes.cod(x) for x in lista if nomes.palavra_solta(x)} - {None}
+
     explicado: dict[int, int] = defaultdict(int)  # diferença de indicações já avisada pelo robô, por vereador
     req_vistos: set[str] = set()
     for s in sorted(D["sessoes"], key=lambda s: para_data(s["data"])):
@@ -249,7 +376,7 @@ def auditar(usar_cache: bool) -> tuple[Relatorio, dict]:
         # Sem chamada (ou fora das sessões deliberativas), vale a lista de presença da página da sessão no SAPL.
         h = html_do_portal(c, s["fonte"])
         bloco = re.search(r"Lista de Presen(?:&ccedil;|ç)a na Sess(?:&atilde;|ã)o</legend>(.*?)</fieldset>", h, re.S)
-        cods_sapl = None
+        cods_sapl, nomes_sapl = None, []
         if bloco:
             nomes_sapl = [sem_tags(x).split("/")[0]
                           for x in re.findall(r'<td class="texto"[^>]*>(.*?)</td>', bloco.group(1), re.S)]
@@ -262,8 +389,10 @@ def auditar(usar_cache: bool) -> tuple[Relatorio, dict]:
 
         if s["deliberativa"] and cods_ata is not None:
             esperado, criterio, fonte_esperada, url = cods_ata, "chamada da Ordem do Dia na ata", "ata", s["ata"]
+            sw = sw_de([n for n, m in a["chamada"] if m == "PRESENTE"])
         elif cods_sapl is not None:
             esperado, criterio, fonte_esperada, url = cods_sapl, "lista de presença do SAPL", "sapl", s["fonte"]
+            sw = sw_de(nomes_sapl)
             if s["deliberativa"]:
                 R.add("Presença", f"{rot}: chamada nominal na ata", "-", "não encontrada", PENDENTE,
                       "A ata não tem a chamada no formato esperado; vale a lista do SAPL. Conferir à mão.", s["ata"])
@@ -272,14 +401,23 @@ def auditar(usar_cache: bool) -> tuple[Relatorio, dict]:
                   "Nem a ata nem a página da sessão trouxeram a presença no formato esperado. Conferir à mão.", s["fonte"])
             continue
         presenca_portal[s["cod"]] = esperado
+        presenca_sw[s["cod"]] = sw
         faltam = [ver[x]["nome"] for x in set(s["presentes"]) - esperado]
         sobram = [ver[x]["nome"] for x in esperado - set(s["presentes"])]
         fonte_ok = s.get("presenca_fonte", "sapl") == fonte_esperada
-        R.add("Presença", f"{rot}: presentes ({criterio})", len(s["presentes"]), len(esperado),
-              BATE if not faltam and not sobram and fonte_ok else DIVERGE,
+        # diferença só nos nomes de uma palavra ligados por aproximação -> pendente; outra diferença -> divergência
+        diferenca = set(s["presentes"]) ^ esperado
+        if not fonte_ok or diferenca - sw:
+            status_pres = DIVERGE
+        else:
+            status_pres = PENDENTE if sw else BATE
+        obs_sw = ("Nome de uma palavra na lista ligado por aproximação a "
+                  + ", ".join(ver[x]["nome"] for x in sw) + "; conferir.") if sw else ""
+        R.add("Presença", f"{rot}: presentes ({criterio})", len(s["presentes"]), len(esperado), status_pres,
               "; ".join(x for x in [f"só no robô: {', '.join(faltam)}" if faltam else "",
                                     f"só no portal: {', '.join(sobram)}" if sobram else "",
-                                    "" if fonte_ok else f"o robô usou a fonte '{s.get('presenca_fonte')}'"] if x), url)
+                                    "" if fonte_ok else f"o robô usou a fonte '{s.get('presenca_fonte')}'",
+                                    obs_sw] if x), url)
         if s["deliberativa"] and cods_ata is not None and cods_sapl is not None:
             difere = cods_ata ^ cods_sapl
             R.add("Presença", f"{rot}: lista do SAPL (segunda fonte)", len(cods_ata), len(cods_sapl), BATE,
@@ -329,26 +467,34 @@ def auditar(usar_cache: bool) -> tuple[Relatorio, dict]:
                           if o["sessao"] == s["cod"] and o["etapa"] == "Ordem do Dia"})
         retirados = a["itens_retirados_sem_nome"]
         so_retirados = retirados and itens_robo == a["itens_ordem_do_dia"] - retirados
+        eleicao = a["itens_eleicao_mesa"]
         R.add("Matérias", f"{rot}: itens da Ordem do Dia", itens_robo, a["itens_ordem_do_dia"],
               PENDENTE if so_retirados else None,
               "Contagem da expressão \"item da Ordem do Dia\" no texto da ata."
               + (f" A diferença são {retirados} item(ns) retirado(s) da pauta sem o nome do projeto na ata; "
-                 "o robô avisa e não cria matéria." if so_retirados else ""), fonte=s["ata"])
+                 "o robô avisa e não cria matéria." if so_retirados else "")
+              + (" Fora da contagem: eleição da Mesa Diretora, não é matéria." if eleicao else ""), fonte=s["ata"])
 
         # por vereador
         # Autoria conjunta ("X E Y") conta para cada autor reconhecido.
         for autor, nums in a["indicacoes"]:
-            for cod in {nomes.cod(x) for x in autores_da_ata(autor)} - {None}:
+            for cod, sw in cods_de(autores_da_ata(autor)).items():
                 por_vereador["ind"][cod] += len(nums)
+                if sw:
+                    sw_vereador["ind"][cod] += len(nums)
         for num, autor in a["requerimentos"].items():
             if autor and num not in req_vistos:
-                for cod in {nomes.cod(x) for x in autores_da_ata(autor)} - {None}:
+                for cod, sw in cods_de(autores_da_ata(autor)).items():
                     por_vereador["req"][cod] += 1
+                    if sw:
+                        sw_vereador["req"][cod] += 1
             req_vistos.add(num)
         for nome, voto in a["votos"]:
             cod = nomes.cod(nome)
             if cod is not None and voto != "AUSENTE":
                 por_vereador["votos"][cod] += 1
+                if nomes.palavra_solta(nome):
+                    sw_vereador["votos"][cod] += 1
 
     # 4. Totais por vereador
     delib = [s for s in D["sessoes"] if s["deliberativa"]]
@@ -356,24 +502,34 @@ def auditar(usar_cache: bool) -> tuple[Relatorio, dict]:
         k = v["cod"]
         robo_pres = sum(1 for s in delib if k in s["presentes"])
         portal_pres = sum(1 for s in delib if k in presenca_portal.get(s["cod"], set()))
+        sw_pres = sum(1 for s in delib if k in presenca_sw.get(s["cod"], set()))
+        st, obs = conferir_com_palavras(robo_pres, portal_pres, sw_pres, v["nome"])
         R.add("Por vereador", f"{v['nome']}: presença (sessões deliberativas)",
-              f"{robo_pres} de {len(delib)}", f"{portal_pres} de {len(delib)}", fonte=v["fonte"])
+              f"{robo_pres} de {len(delib)}", f"{portal_pres} de {len(delib)}", st, obs, fonte=v["fonte"])
         ms = [m for m in D["materias"] if k in [m["vereador"], *m.get("coautores", [])]]  # coautoria conta para cada um
         ind_robo, ind_portal = sum(1 for m in ms if m["tipo"] == "INDICACAO"), por_vereador["ind"][k]
         so_avisado = ind_robo != ind_portal and ind_robo - ind_portal == explicado[k]
+        st, obs = conferir_com_palavras(ind_robo, ind_portal, sw_vereador["ind"][k], v["nome"])
         R.add("Por vereador", f"{v['nome']}: indicações", ind_robo, ind_portal,
-              PENDENTE if so_avisado else None,
+              PENDENTE if so_avisado else st,
               "Robô: textos lidos. Portal: soma das faixas anunciadas na ata. "
               + ("A diferença vem só dos grupos em que a faixa não bate com os pedidos, listados nesta seção."
-                 if so_avisado else ""), fonte=v["fonte"])
-        R.add("Por vereador", f"{v['nome']}: requerimentos", sum(1 for m in ms if m["tipo"] == "REQUERIMENTO"),
-              por_vereador["req"][k], fonte=v["fonte"])
-        R.add("Por vereador", f"{v['nome']}: votos nominais dados",
-              sum(1 for vt in D["votacoes"] for x in vt["votos"] if x["vereador"] == k and x["voto"] != "AUSENTE"),
-              por_vereador["votos"][k], fonte=v["fonte"])
+                 if so_avisado else "") + (" " + obs if obs else ""), fonte=v["fonte"])
+        req_robo, req_portal = sum(1 for m in ms if m["tipo"] == "REQUERIMENTO"), por_vereador["req"][k]
+        st, obs = conferir_com_palavras(req_robo, req_portal, sw_vereador["req"][k], v["nome"])
+        R.add("Por vereador", f"{v['nome']}: requerimentos", req_robo, req_portal, st, obs, fonte=v["fonte"])
+        votos_robo = sum(1 for vt in D["votacoes"] for x in vt["votos"] if x["vereador"] == k and x["voto"] != "AUSENTE")
+        st, obs = conferir_com_palavras(votos_robo, por_vereador["votos"][k], sw_vereador["votos"][k], v["nome"])
+        R.add("Por vereador", f"{v['nome']}: votos nominais dados", votos_robo, por_vereador["votos"][k], st, obs,
+              fonte=v["fonte"])
 
     # 5. Pendências que a auditoria automática não resolve
     for n, (cod, nota) in sorted(nomes.aproximados.items()):
+        if nota == NOTA_PALAVRA:
+            R.add("Nomes", f"\"{n.title()}\" (nome de uma palavra) ligado a {ver[cod]['nome']}", ver[cod]["nome"],
+                  "nome de uma palavra na ata", PENDENTE,
+                  f"Nome de uma palavra na ata ('{n}') ligado a {ver[cod]['nome']}; conferir.")
+            continue
         R.add("Nomes", f"\"{n.title()}\" ligado a {ver[cod]['nome']} ({nota})", ver[cod]["nome"],
               "nome escrito de outro jeito na fonte", PENDENTE, "Confirmar que é a mesma pessoa.")
     for n, q in sorted(nomes.sem_vinculo.items()):
@@ -515,6 +671,8 @@ def escrever(R: Relatorio, D: dict, usar_cache: bool) -> str:
         "- **Indicações:** cada grupo da ata é conferido sozinho (faixa anunciada x pedidos escritos), além da soma das faixas de numeração que a ata anuncia (\"INDICAÇÕES: 433 A 435\"). O robô conta os textos de cada pedido.",
         "- **Requerimentos:** números distintos de \"REQUERIMENTO Nº ..., DE AUTORIA ...\" na ata.",
         "- **Votos:** quantidade de \"(APROVO)\", \"(REJEITO)\" e \"(ME ABSTENHO)\" no texto da ata.",
+        "- **Itens da Ordem do Dia:** cada item que o presidente anuncia (\"QUARTO ITEM DA ORDEM DO DIA\"); faixa anunciada de uma vez (\"PRIMEIRO AO TERCEIRO ITEM\") conta cada item; item sem número (\"TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO...\") conta 1. A eleição da Mesa Diretora na posse não entra, por não ser matéria.",
+        "- **Nome de uma palavra só** (\"PRIMO\", \"CHICÃO\"): ligado ao vereador cujo nome parlamentar começa com a mesma palavra, só quando há um único. É aproximação: vai para pendentes de confirmação.",
         "- **Amostra manual:** `auditoria/amostra_manual.csv`, preenchida por uma pessoa que conferiu o portal.",
         "- Limite: a auditoria e o robô usam a mesma biblioteca para extrair o texto do PDF (`pypdf`). Um erro de extração que afete os dois só aparece na amostra manual.",
     ]

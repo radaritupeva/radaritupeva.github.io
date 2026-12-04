@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DESDE: "01/01/2026" # entram no site todas as sessões a partir desta data (DD/MM/AAAA)
+  DESDE: "01/01/2025" # entram no site todas as sessões a partir desta data (DD/MM/AAAA)
   PYTHONIOENCODING: utf-8
 
 jobs:

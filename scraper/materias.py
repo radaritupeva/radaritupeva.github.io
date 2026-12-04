@@ -74,8 +74,14 @@ def chave(titulo: str, referencias: list[str] | str | None) -> str:
     return " | ".join(partes)
 
 
+# Erro de digitação da ata (sessão 255, 24/06/2025): o nome da cidade entrou no meio do título,
+# "PROJETO DE EMENDA A LEI - Itupeva -SP ORGÂNICA Nº. 33". Sem isso, a RE_MATERIA não acha o número.
+RE_CIDADE_NO_TITULO = re.compile(r"\s-\s*Itupeva\s*-\s*SP\b", re.I)
+
+
 def materia_do_item(descricao: str) -> dict | None:
     """Matéria principal de um item da Ordem do Dia, com autor quando a ata o informa."""
+    descricao = RE_CIDADE_NO_TITULO.sub("", descricao)
     m = RE_MATERIA.search(descricao)
     if not m:
         return None
@@ -112,6 +118,16 @@ def materia_do_item(descricao: str) -> dict | None:
         "tipo_de_autor": tipo_de_autor(autor) if autor else "nao_informado",
         "chave": chave(titulo, [r.group(0) for r in RE_REFERENCIA.finditer(resto)]),
     }
+
+
+# Eleição da Mesa Diretora (ata de 01/01/2025, sessão 241: "ÚNICO ITEM DA ORDEM DO DIA, ELEIÇÃO DA MESA DIRETORA ...").
+# Não é matéria legislativa: fica fora das matérias, das votações e de qualquer contagem do Radar, e não gera o
+# alerta "matéria não identificada". A regra é estreita de propósito: só o texto do item decide.
+RE_ELEICAO_MESA = re.compile(r"\bELEICAO DA MESA\b")
+
+
+def e_eleicao_da_mesa(descricao: str) -> bool:
+    return bool(RE_ELEICAO_MESA.search(normalizar(descricao)))
 
 
 def separar_autor_adentrado(resto: str, nomes_conhecidos: list[str]) -> tuple[str | None, str]:

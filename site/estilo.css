@@ -326,6 +326,10 @@ select.campo { background: #fff; color: var(--texto); }
 .pf-meses td { white-space: nowrap; width: 40%; font-weight: 600; }
 .pf-meses .pf-barra { margin: 4px 0 0; }
 .pf-outros { font-size: 15px; }
+.pf-executivo { margin: 0 0 20px; }
+.pf-executivo .crachas { margin-bottom: 6px; }
+.pf-executivo .cracha-corpo { padding-bottom: 10px; }
+@media (min-width: 640px) { .pf-executivo .grade-3 { grid-template-columns: 1fr 1fr; } }
 .indice a[href*="/prefeitura/"] { padding: 6px 12px; font-size: 14px; min-height: 36px; }
 
 @media (forced-colors: active) {

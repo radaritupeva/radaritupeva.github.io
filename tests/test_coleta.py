@@ -33,6 +33,14 @@ class TestChamada(unittest.TestCase):
                          [("JOSÉ CIRINEU FILHO", "PRESENTE"), ("MARCIO ALVES DOS SANTOS", "AUSENTE"),
                           ("MARCO ANTONIO MARCHI", "PRESENTE")])
 
+    def test_parentese_duplicado(self):  # erro de digitação "((PRESENTE)" da sessão 253 (2025), resumida
+        t = ("VERIFICAÇÃO DE PRESENÇA DOS SENHORES VEREADORES, ATRAVÉS DE CHAMADA, PARA O INÍCIO DA ORDEM DO DIA. "
+             "A SECRETÁRIA: FULANO DE TAL - UNIÃO ((PRESENTE); CÉSAR ADRIANI FARALI - MDB (PRESENTE) E JOEL DA CONCEIÇÃO SILVA - PL (AUSENTE). "
+             "O PRESIDENTE: HAVENDO QUÓRUM...")
+        self.assertEqual([(e["nome_na_ata"], e["marca"]) for e in ler_chamada(t)],
+                         [("FULANO DE TAL", "PRESENTE"), ("CÉSAR ADRIANI FARALI", "PRESENTE"),
+                          ("JOEL DA CONCEIÇÃO SILVA", "AUSENTE")])
+
     def test_sem_chamada(self):
         self.assertIsNone(ler_chamada("AUDIÊNCIA PÚBLICA SOBRE O ORÇAMENTO. O PRESIDENTE: ABERTA A AUDIÊNCIA."))
 
@@ -43,6 +51,11 @@ class TestVotos(unittest.TestCase):
         self.assertEqual([(x["nome_na_ata"], x["voto"]) for x in v],
                          [("CÉSAR ADRIANI FARALI", "APROVO"), ("OSVANDO FERREIRA DOS SANTOS", "APROVO"),
                           ("VINCENZO EPIFANIO JUNIOR", "AUSENTE")])
+
+    def test_voto_com_parentese_duplicado(self):
+        v = ler_votos(" CÉSAR ADRIANI FARALI - MDB ((APROVO); OSVANDO FERREIRA DOS SANTOS ((AUSENTE)")
+        self.assertEqual([(x["nome_na_ata"], x["partido_na_ata"], x["voto"]) for x in v],
+                         [("CÉSAR ADRIANI FARALI", "MDB", "APROVO"), ("OSVANDO FERREIRA DOS SANTOS", None, "AUSENTE")])
 
     def test_nova_chamada_no_meio_do_item_nao_corta_a_votacao(self):  # ata de 30/06/2026, resumida
         t = ("O PRESIDENTE: SEGUNDO ITEM DA ORDEM DO DIA TURNO ÚNICO AO PROJETO DE LEI COMPLEMENTAR Nº 682. "

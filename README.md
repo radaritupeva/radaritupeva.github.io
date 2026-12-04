@@ -35,7 +35,7 @@ O Python roda no ambiente virtual `C:\Tools\python-envs\itupeva`.
 ```powershell
 $py = "C:\Tools\python-envs\itupeva\Scripts\python.exe"
 & $py -m pip install -r requirements.txt
-& $py scraper\gerar_dados_site.py --desde 01/01/2026  # gera site/dados/radar.json (ou --sessoes N: as N mais recentes)
+& $py scraper\gerar_dados_site.py --desde 01/01/2025  # gera site/dados/radar.json (ou --sessoes N: as N mais recentes)
 & $py scraper\prefeitura.py                         # gera site/dados/prefeitura.json (TCE-SP)
 & $py scraper\validar_dados.py                      # confere a estrutura dos dois JSON
 & $py -m unittest discover -s tests -v              # testes
@@ -101,6 +101,7 @@ A API do TCE-SP (`/api/json/despesas/...`) também funciona, mas não traz a ár
 
 ### O que o painel mostra
 
+- Crachás do prefeito e do vice-prefeito: nome e cargo tirados do título da página oficial de cada um no site da Prefeitura (`/secretarias/gabinete-do-prefeito` e `/secretarias/vice-prefeito`) e a foto publicada nessa página, copiada e reduzida para `site/fotos/executivo-*.jpg`, com link para as duas. O partido não aparece porque a página não o informa (a consulta do TSE recusa acesso automatizado). Se a página falhar, fica a versão anterior, com alerta.
 - Resumo do período: receita arrecadada e despesa empenhada, liquidada e paga.
 - Mês a mês: receita arrecadada e despesa paga, na mesma escala, em tabela com barras.
 - Receitas: as 10 maiores (nome oficial da classificação da receita, já com as deduções registradas) e o total por tipo de receita.

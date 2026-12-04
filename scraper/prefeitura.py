@@ -15,6 +15,9 @@ O que o Radar faz com os arquivos (cálculo do Radar, sempre rotulado no site):
 Privacidade: pagamentos a pessoas físicas entram só como soma e quantidade, sem nomes.
 O histórico (texto livre) de cada despesa não é copiado.
 
+Prefeito e vice-prefeito: nome e foto vêm das páginas oficiais da Prefeitura (título da página
+e foto publicada nela), lidas a cada coleta. A foto é copiada e reduzida como as dos vereadores.
+
 Uso:
     python scraper/prefeitura.py            # grava site/dados/prefeitura.json
 """
@@ -36,6 +39,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poc_vereador as sapl  # noqa: E402  (só o Cliente HTTP: User-Agent do projeto e intervalo entre pedidos)
+import fotos  # noqa: E402  (redução das fotos oficiais)
 
 SAIDA = sapl.RAIZ / "site" / "dados" / "prefeitura.json"
 
@@ -66,6 +70,14 @@ COLUNAS_DESPESAS = {"ds_orgao", "mes_referencia", "tp_despesa", "nr_empenho", "i
                     "vl_despesa", "ds_funcao_governo", "ds_modalidade_lic", "ds_elemento"}
 COLUNAS_RECEITAS = {"ds_orgao", "mes_referencia", "ds_subcategoria", "ds_dd2", "vl_arrecadacao"}
 EVENTOS = {"Empenhado", "Reforço", "Anulação", "Valor Liquidado", "Valor Pago"}
+
+# Páginas oficiais do Executivo no site da Prefeitura. O título da página traz cargo e nome
+# ("Prefeito Rogério Cavalin - Prefeitura de Itupeva").
+EXECUTIVO = [
+    {"id": "prefeito", "cargo": "Prefeito", "pagina": "https://itupeva.sp.gov.br/secretarias/gabinete-do-prefeito"},
+    {"id": "vice-prefeito", "cargo": "Vice-prefeito", "pagina": "https://itupeva.sp.gov.br/secretarias/vice-prefeito"},
+]
+RE_FOTO_PREFEITURA = re.compile(r"https?://ecrie\.com\.br/sistema/conteudos/imagem/m_\d+_\d+_\d+_\d+\.jpe?g", re.I)
 
 N_CREDORES = 15
 N_RECEITAS = 10
@@ -278,6 +290,46 @@ def resumir_ano(ano: int, pagina: str, zip_despesas: bytes, zip_receitas: bytes)
     }
 
 
+# --------------------------------------------------------------------------- prefeito e vice
+
+
+def ler_pagina_executivo(pagina: str, cargo: str) -> dict:
+    """Nome (do título da página, sem o cargo) e endereço da foto publicada na página."""
+    titulo = re.search(r"<title>(.*?)</title>", pagina, re.S | re.I)
+    texto = html.unescape(titulo.group(1)).strip() if titulo else ""
+    texto = re.sub(r"\s*-\s*Prefeitura de Itupeva\s*$", "", texto, flags=re.I)
+    if not texto.lower().startswith(cargo.lower() + " "):
+        raise DadosInvalidos(f"o título da página não começa com '{cargo}': {texto!r}")
+    nome = texto[len(cargo):].strip()
+    fotos_na_pagina = sorted(set(RE_FOTO_PREFEITURA.findall(pagina)))
+    if len(fotos_na_pagina) != 1:
+        raise DadosInvalidos(f"esperada 1 foto na página, encontradas {len(fotos_na_pagina)}")
+    return {"nome": nome, "foto_url": fotos_na_pagina[0]}
+
+
+def coletar_executivo(cliente, anterior: list | None, alertas: list[str]) -> list[dict]:
+    """Prefeito e vice. Uma página com problema mantém o que foi publicado antes, com alerta."""
+    antes = {x["id"]: x for x in (anterior or [])}
+    saida = []
+    for e in EXECUTIVO:
+        try:
+            lido = ler_pagina_executivo(cliente.html(e["pagina"]), e["cargo"])
+            fotos.PASTA.mkdir(parents=True, exist_ok=True)
+            destino = fotos.PASTA / f"executivo-{e['id']}.jpg"
+            dados = fotos.reduzir(cliente.get(lido["foto_url"]))
+            if not destino.exists() or destino.read_bytes() != dados:
+                destino.write_bytes(dados)
+            saida.append({"id": e["id"], "cargo": e["cargo"], "nome": lido["nome"], "fonte": e["pagina"],
+                          "foto": {"arquivo": f"fotos/{destino.name}", "fonte": lido["foto_url"]}})
+        except Exception as ex:  # rede, HTTP, formato da página ou imagem
+            if e["id"] in antes:
+                alertas.append(f"{e['cargo']}: não foi possível ler {e['pagina']} ({ex}); mantido o que foi publicado antes.")
+                saida.append(antes[e["id"]])
+            else:
+                alertas.append(f"{e['cargo']}: não foi possível ler {e['pagina']} ({ex}); o card não aparece.")
+    return saida
+
+
 # --------------------------------------------------------------------------- coleta
 
 
@@ -330,11 +382,13 @@ def coletar(cliente, anterior: dict | None, hoje: date, alertas: list[str]) -> d
 def main() -> int:
     anterior = json.loads(SAIDA.read_text(encoding="utf-8")) if SAIDA.exists() else None
     alertas: list[str] = []
+    cliente = sapl.Cliente(usar_cache=False)
     try:
-        dados = coletar(sapl.Cliente(usar_cache=False), anterior, date.today(), alertas)
+        dados = coletar(cliente, anterior, date.today(), alertas)
     except Exception as e:
         print(f"ERRO: site/dados/prefeitura.json NÃO foi alterado. {e}", file=sys.stderr)
         return 1
+    dados["executivo"] = coletar_executivo(cliente, (anterior or {}).get("executivo"), alertas)
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
     SAIDA.write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
     no_github = os.environ.get("GITHUB_ACTIONS") == "true"

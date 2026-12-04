@@ -210,38 +210,54 @@ def texto_da_ata(c: Cliente, url: str) -> str:
 
 
 RE_GRUPO_IND = re.compile(
-    r"INDICA[CÇ](?:[OÕ]ES|[AÃ]O):\s*(?P<nums>[\d\sAE,]+?)\.\s*AUTORIA:\s*(?P<autor>.+?)\s+INDICAM?:"
-    r"(?P<corpo>.*?)(?=INDICA[CÇ](?:[OÕ]ES|[AÃ]O):|\bO PRESIDENTE:|\b(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):|$)"
+    r"INDICA[CÇ](?:[OÕ]ES|[AÃ]O):\s*(?P<nums>[\d\sAE,]+?)\.\s*AUTORIA:\s*(?P<autor>.+?)\s*\bM?INDICAM?:"
+    r"(?P<corpo>.*?)(?=INDICA[CÇ](?:[OÕ]ES|[AÃ]O):|\b[OA] PRESIDENTE:|\b(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):|$)"
 )
 RE_REQ = re.compile(
     r"REQUERIMENTO N[º°O.\s]{0,4}(?P<num>\d+/\d{4}),?\s*DE AUTORIA D(?:[OA]S?|OA) NOBRES? VEREADOR(?:A|ES|AS)?\s+"
-    r"(?P<autor>.+?)(?:,\s*|\s+(?=SOLICITANDO\b))(?P<ementa>.+?)\.\s*O PRESIDENTE:(?P<resto>.*?)"
-    r"(?=\b(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):|ITEM DA ORDEM DO DIA|$)"
+    r"(?P<autor>.+?)(?:,\s*|\s+(?=SOLICITANDO\b))(?P<ementa>.+?)\.\s*[OA] PRESIDENTE:(?P<resto>.*?)"
+    r"(?=\b(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):|ITEM DA ORDEM DO DIA|REQUERIMENTO N[º°O.\s]{0,4}\d+/\d{4}|$)"
 )
+# Início de qualquer requerimento (usado para limitar o trecho de cada um).
+RE_PROX_REQ = re.compile(r"REQUERIMENTO N[º°O.\s]{0,4}\d+/\d{4}")
 # Ordinal simples ou composto ("DÉCIMO PRIMEIRO"); a vírgula depois de "DIA" nem sempre aparece.
+# Segunda forma: item sem número na ata ("O PRESIDENTE: TURNO ÚNICO DE DISCUSSÃO E VOTAÇÃO AO PROJETO...",
+# ata de 16/04/2025, sessão 247). Nesse caso "ord" fica None.
 RE_ITEM = re.compile(
-    r"\bO PRESIDENTE:\s*(?P<ord>(?:D[EÉ]CIMO\s+|VIG[EÉ]SIMO\s+)?[A-ZÀ-Ü]+(?:\s+E\s+[ÚU]NICO)?)\s+ITEM DA ORDEM DO DIA,?"
+    r"\b[OA] PRESIDENTE:\s*(?:"
+    r"(?P<ord>(?:D[EÉ]CIMO\s+|VIG[EÉ]SIMO\s+)?[A-ZÀ-Ü]+(?:\s+E\s+[ÚU]NICO)?)\s+ITEM DA ORDEM DO DIA,?"
+    r"|(?:PRIMEIRO |SEGUNDO )?TURNO (?:[UÚ]NICO )?DE DISCUSS[AÃ]O E VOTA[CÇ][AÃ]O"
+    r")"
 )
 # Lista de "projetos adentrados" (protocolados): "PROTOCOLO Nº 20260856 PROJETO DE LEI Nº 1.865 AUTORIA: PREFEITO ..."
 RE_ADENTRADO = re.compile(
     r"PROTOCOLO N[º°O.\s]{0,4}(?P<protocolo>\d+)\s+(?P<materia>PROJETO\s.+?N[º°O.\s]{0,4}[\d.]+(?:/\d{4})?)\s+"
-    r"AUTORIA:\s*(?P<resto>.+?)(?=PROTOCOLO N[º°O.\s]{0,4}\d|INDICA[CÇ](?:[OÕ]ES|[AÃ]O):|\bO PRESIDENTE:|\b(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):|$)"
+    r"AUTORIA:\s*(?P<resto>.+?)(?=PROTOCOLO N[º°O.\s]{0,4}\d|INDICA[CÇ](?:[OÕ]ES|[AÃ]O):|\b[OA] PRESIDENTE:|\b(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):|$)"
 )
 # Votação nominal: só o trecho entre "ANUNCIAR SEUS VOTOS" e o próximo "O PRESIDENTE:".
-RE_BLOCO_VOTOS = re.compile(r"ANUNCIAR SEUS VOTOS.*?(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):(?P<lista>.*?)\bO PRESIDENTE:")
+# A frase de instrução termina em "...OU ME ABSTENHO." ou em "A SECRETÁRIA:"; a ata nem sempre traz a secretária.
+RE_BLOCO_VOTOS = re.compile(
+    r"ANUNCIAR SEUS VOTOS.*?(?:(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):|ABSTENHO\.)\s*"
+    r"(?:(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):\s*)?(?P<lista>.*?)\b[OA] PRESIDENTE:"
+)
 # Uma entrada da lista de votação: "NOME CIVIL - PARTIDO (VOTO)". Algumas atas omitem o partido
 # ("NOME CIVIL (VOTO)", ex.: 24/02/2026).
 RE_VOTO = re.compile(
     r"^\s*(?P<nome>[A-ZÀ-Ü][A-ZÀ-Ü .']+?)\s*(?:\([A-Z]+\)\s*)?(?:-\s*"
-    r"(?P<partido>[A-ZÀ-Ü]+)\s*)?\((?P<voto>APROVO|REJEITO|ME ABSTENHO|ABSTEN[CÇ][AÃ]O|AUSENTE)\)?"
+    r"(?P<partido>[A-ZÀ-Ü]+)\s*)?\(+(?P<voto>APROVO|REJEITO|ME ABSTENHO|ABSTEN[CÇ][AÃ]O|AUSENTE)\)?"
 )
-# Entradas separadas por ";", "," ou ") E " (antes do último nome).
+# Entradas separadas por ";", "," ou ") E " (antes do último nome). Algumas atas omitem o ";" e
+# deixam só um espaço depois do voto: "NOME - PSD (APROVO) OUTRO NOME - PL (APROVO)" (atas 253, 255, 262).
 RE_SEPARA_VOTOS = re.compile(r"[;,]|(?<=\))\s+E\s+")
+RE_SEPARA_VOTOS_NOMINAIS = re.compile(r"[;,]|(?<=\))\s+(?:E\s+)?(?=[A-ZÀ-Ü])")
+# Erro de digitação da ata (sessão 243): a cidade entrou no meio do nome.
+RE_CIDADE_NO_NOME = re.compile(r"\s-\s*Itupeva\s*-\s*SP\b", re.I)
 
 
 def ler_votos(lista: str) -> list[dict]:
     votos = []
-    for entrada in RE_SEPARA_VOTOS.split(lista):
+    for entrada in RE_SEPARA_VOTOS_NOMINAIS.split(lista):
+        entrada = RE_CIDADE_NO_NOME.sub("", entrada)
         v = RE_VOTO.match(entrada)
         if v:
             votos.append({"nome_na_ata": v.group("nome").strip(), "partido_na_ata": v.group("partido"),
@@ -252,11 +268,11 @@ RE_RESULTADO = re.compile(r"(APROVAD[OA]|REJEITAD[OA]|\bAPROVO POR\b)[^.]*")
 
 # Chamada nominal para o início da Ordem do Dia: é o critério de presença do Radar.
 RE_CHAMADA = re.compile(
-    r"VERIFICA[CÇ][AÃ]O DE PRESEN[CÇ]A[^.]*IN[IÍ]CIO DA ORDEM DO DIA\.\s*(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):(?P<lista>.*?)\bO PRESIDENTE:"
+    r"VERIFICA[CÇ][AÃ]O DE PRESEN[CÇ]A[^.]*IN[IÍ]CIO DA ORDEM DO DIA\.\s*(?:A SECRET[AÁ]RIA|O SECRET[AÁ]RIO):(?P<lista>.*?)\b[OA] PRESIDENTE:"
 )
 RE_ENTRADA_CHAMADA = re.compile(
     r"^\s*(?P<nome>[A-ZÀ-Ü][A-ZÀ-Ü .']+?)\s*(?:\([A-ZÀ-Ü ]+\)\s*)?-\s*"
-    r"(?P<partido>[A-ZÀ-Ü]+)\s*\((?P<marca>PRESENTE|AUSENTE)\)?"  # ")" às vezes falta (ata de 01/09/2026)
+    r"(?P<partido>[A-ZÀ-Ü]+)\s*\(+(?P<marca>PRESENTE|AUSENTE)\)?"  # ")" às vezes falta (ata de 01/09/2026); "((" às vezes aparece (sessão 253, 2025)
 )
 
 
@@ -283,11 +299,64 @@ def expandir_numeros(s: str) -> list[int]:
     return [int(x) for x in re.findall(r"\d+", s)]
 
 
+# Faixa de itens votados em conjunto (ata de 12/08/2025, sessão 258): "PRIMEIRO AO TERCEIRO ITEM DA ORDEM DO DIA".
+RE_FAIXA = re.compile(
+    r"\b[OA] PRESIDENTE:\s*(?P<ini>(?:D[EÉ]CIMO\s+|VIG[EÉ]SIMO\s+)?[A-ZÀ-Ü]+)\s+AO\s+"
+    r"(?P<fim>(?:D[EÉ]CIMO\s+|VIG[EÉ]SIMO\s+)?[A-ZÀ-Ü]+)\s+(?:ITEM|ITENS) DA ORDEM DO DIA\b"
+)
+_ORDINAL_BASE = {"PRIMEIRO": 1, "SEGUNDO": 2, "TERCEIRO": 3, "QUARTO": 4, "QUINTO": 5, "SEXTO": 6, "SETIMO": 7,
+                 "OITAVO": 8, "NONO": 9, "DECIMO": 10, "VIGESIMO": 20}
+_ORDINAL_TEXTO = ["", "PRIMEIRO", "SEGUNDO", "TERCEIRO", "QUARTO", "QUINTO", "SEXTO", "SÉTIMO", "OITAVO", "NONO",
+                  "DÉCIMO"]
+
+
+def numero_ordinal(s: str) -> int | None:
+    """'PRIMEIRO' -> 1, 'DÉCIMO PRIMEIRO' -> 11. None se não reconhecer."""
+    partes = norm(s).split()
+    valores = [_ORDINAL_BASE.get(p) for p in partes]
+    return sum(valores) if partes and None not in valores else None
+
+
+def ordinal_texto(n: int) -> str:
+    """1 -> 'PRIMEIRO' (ordinal como aparece na ata). Acima de 10, o número com º."""
+    return _ORDINAL_TEXTO[n] if 1 <= n < len(_ORDINAL_TEXTO) else f"{n}º"
+
+
+# Fim da lista de projetos de uma faixa: a discussão ou a votação englobada, ou o encerramento.
+RE_FIM_LISTA_FAIXA = re.compile(r"\b[OA] PRESIDENTE:\s*(?:EM DISCUSS|EM VOTA|ENCERRAD)")
+# Cada projeto da lista começa depois de "- " (ata 258), de "PRESIDENTE: " (ata 251) ou de ". " (cabeçalho).
+# Assim "DO PROJETO DE LEI Nº 1.802, SUA FALA..." (menção em fala) não abre um projeto.
+RE_INICIO_PROJETO_FAIXA = re.compile(r"(?:(?<=- )|(?<=PRESIDENTE: )|(?<=\. ))(?=PROJETO\s)")
+
+
+def _projetos_da_faixa(t: str, inicio_cabecalho: int, limite: int) -> tuple[list[str], int]:
+    """Projetos listados depois do cabeçalho da faixa, e a posição em que a lista termina (no máximo em `limite`,
+    o início da próxima marca da Ordem do Dia)."""
+    prox = RE_FIM_LISTA_FAIXA.search(t, inicio_cabecalho, limite)
+    fim_lista = prox.start() if prox else limite
+    partes = RE_INICIO_PROJETO_FAIXA.split(t[inicio_cabecalho:fim_lista])
+    # partes[0] é o cabeçalho ("... AOS SEGUINTES PROJETOS DE LEI."). Cada projeto para antes de qualquer fala.
+    projetos = [re.split(r"\b[OA] PRESIDENTE:", x)[0].strip(" .-") for x in partes[1:]]
+    return projetos, fim_lista
+
+
+def _votacao_do_corpo(corpo: str) -> tuple[list[dict], str | None]:
+    """Votos nominais e resultado de um trecho da Ordem do Dia."""
+    bloco = RE_BLOCO_VOTOS.search(corpo)
+    votos = ler_votos(bloco.group("lista")) if bloco else []
+    m_res = list(RE_RESULTADO.finditer(corpo))
+    resultado = m_res[-1].group().strip() if m_res else None
+    if resultado is None:  # ex.: "PROJETO FOI RETIRADO DA ORDEM DO DIA" (texto literal da ata)
+        m_ret = re.search(r"[^.:]*RETIRAD[OA][^.]*", corpo)
+        resultado = m_ret.group().strip() if m_ret else None
+    return votos, resultado
+
+
 def analisar_ata(t: str) -> dict:
     indicacoes = []
     for g in RE_GRUPO_IND.finditer(t):
         # cada pedido do grupo abre com "INDICA:" (a ata às vezes traz "INDICAM:", mesmo com um só autor)
-        itens = [x.strip(" .") for x in re.split(r"\bINDICAM?:", g.group("corpo")) if x.strip(" .")]
+        itens = [x.strip(" .") for x in re.split(r"\bM?INDICAM?:", g.group("corpo")) if x.strip(" .")]
         nums = expandir_numeros(g.group("nums"))
         pareado = len(nums) == len(itens)
         for i, item in enumerate(itens):
@@ -299,43 +368,78 @@ def analisar_ata(t: str) -> dict:
                 "texto": item,
             })
     requerimentos = []
+    # Votação nominal de requerimento (antes da Ordem do Dia): o trecho vai até o próximo requerimento,
+    # o próximo marcador de item ou o fim do texto.
+    limites = [m.start() for m in RE_PROX_REQ.finditer(t)] + [m.start() for m in RE_ITEM.finditer(t)]
     for r in RE_REQ.finditer(t):
         res = RE_RESULTADO.search(r.group("resto"))
+        fim = min((x for x in limites if x > r.start()), default=len(t))
+        trecho = t[r.start():fim]
+        bloco = RE_BLOCO_VOTOS.search(trecho)
+        votacao = ler_votos(bloco.group("lista")) if bloco else []
+        # resultado da votação: o "resto" acima para na "A SECRETÁRIA:" que antecede os votos
+        res_votacao = RE_RESULTADO.search(trecho, bloco.end()) if bloco else None
         requerimentos.append({
             "numero": r.group("num"),
             "autor_na_ata": r.group("autor").strip(),
             "ementa": r.group("ementa").strip(),
             "resultado": res.group().strip() if res else None,
+            "votacao_nominal": votacao,
+            "resultado_votacao": res_votacao.group().strip() if res_votacao else None,
         })
-    itens = []
-    marcas = list(RE_ITEM.finditer(t))
-    for pos, it in enumerate(marcas, start=1):
-        fim = marcas[pos].start() if pos < len(marcas) else len(t)
-        corpo = t[it.end():fim]
-        # o último item não pode invadir a chamada final nem o encerramento da sessão; uma nova chamada
-        # "PARA CONTINUAR A ORDEM DO DIA" (vereador que chegou) fica dentro do item (ex.: 30/06/2026)
-        corpo = re.split(r"VERIFICA[CÇ][AÃ]O DE PRESEN[CÇ]A(?![^.]*CONTINUAR)|DECLARO ENCERRADA", corpo, maxsplit=1)[0]
-        desc = re.split(r"\bO PRESIDENTE:", corpo, maxsplit=1)[0].strip(" .")
-        bloco = RE_BLOCO_VOTOS.search(corpo)
-        votos = ler_votos(bloco.group("lista")) if bloco else []
-        m_res = list(RE_RESULTADO.finditer(corpo))
-        resultado = m_res[-1].group().strip() if m_res else None
-        if resultado is None:  # ex.: "PROJETO FOI RETIRADO DA ORDEM DO DIA" (texto literal da ata)
-            m_ret = re.search(r"[^.:]*RETIRAD[OA][^.]*", corpo)
-            resultado = m_ret.group().strip() if m_ret else None
-        itens.append({
-            "posicao": pos,  # a ata às vezes repete o ordinal ("SEXTO" duas vezes)
-            "ordem": it.group("ord"),
-            "descricao": desc,
-            "votacao_nominal": votos,
-            "resultado": resultado,
-        })
+    itens, alertas = [], []
+    # Marcas da Ordem do Dia, em ordem no texto: "X ITEM DA ORDEM DO DIA" e faixas "X AO Y ITEM DA ORDEM DO DIA".
+    # A faixa também é marca mesmo quando é inválida, para o item anterior não engolir a votação dela.
+    marcas = sorted(
+        [{"inicio": m.start(), "fim": m.end(), "ord": m.group("ord"), "faixa": None} for m in RE_ITEM.finditer(t)]
+        + [{"inicio": m.start(), "fim": m.end(), "ord": None, "faixa": m} for m in RE_FAIXA.finditer(t)],
+        key=lambda x: x["inicio"])
+    for k, mk in enumerate(marcas):
+        fim = marcas[k + 1]["inicio"] if k + 1 < len(marcas) else len(t)
+        if mk["faixa"] is None:
+            corpo = t[mk["fim"]:fim]
+            # o último item não pode invadir a chamada final nem o encerramento da sessão; uma nova chamada
+            # "PARA CONTINUAR A ORDEM DO DIA" (vereador que chegou) fica dentro do item (ex.: 30/06/2026)
+            corpo = re.split(r"VERIFICA[CÇ][AÃ]O DE PRESEN[CÇ]A(?![^.]*CONTINUAR)|DECLARO ENCERRADA", corpo, maxsplit=1)[0]
+            # "PRESIDNETE" é erro de digitação da ata (sessão 258); sem ele, a fala entraria no texto da matéria
+            desc = re.split(r"\b[OA] PRESID(?:ENTE|NETE):", corpo, maxsplit=1)[0].strip(" .")
+            votos, resultado = _votacao_do_corpo(corpo)
+            itens.append({
+                "posicao": len(itens) + 1,  # a ata às vezes repete o ordinal ("SEXTO" duas vezes)
+                "ordem": mk["ord"],
+                "descricao": desc,
+                "votacao_nominal": votos,
+                "resultado": resultado,
+            })
+            continue
+        # Faixa votada englobadamente (art. 210 do Regimento): "PRIMEIRO AO TERCEIRO ITEM ... AOS SEGUINTES PROJETOS
+        # DE LEI. - PROJETO ... - PROJETO ... - PROJETO ... O PRESIDENTE: EM DISCUSSÃO ...". Cada projeto vira um item.
+        ini, fim_ord = numero_ordinal(mk["faixa"].group("ini")), numero_ordinal(mk["faixa"].group("fim"))
+        projetos, fim_lista = _projetos_da_faixa(t, mk["fim"], fim)
+        esperado = fim_ord - ini + 1 if ini and fim_ord and fim_ord >= ini else None
+        if esperado is None or len(projetos) != esperado:
+            alertas.append(
+                f"itens de {mk['faixa'].group('ini').lower()} a {mk['faixa'].group('fim').lower()} votados em conjunto, "
+                f"{len(projetos)} projetos encontrados (a faixa tem {esperado if esperado else 'número inválido'} itens). "
+                "Nenhum item foi criado; conferir a ata.")
+            continue
+        corpo = re.split(r"VERIFICA[CÇ][AÃ]O DE PRESEN[CÇ]A(?![^.]*CONTINUAR)|DECLARO ENCERRADA", t[fim_lista:fim], maxsplit=1)[0]
+        votos, resultado = _votacao_do_corpo(corpo)  # a votação é da faixa inteira: vai só no primeiro item
+        for j, projeto in enumerate(projetos):
+            itens.append({
+                "posicao": len(itens) + 1,
+                "ordem": ordinal_texto(ini + j),
+                "descricao": projeto.strip(" ."),
+                "votacao_nominal": votos if j == 0 else [],
+                "resultado": resultado,
+                "englobada": True,
+            })
     adentrados = [
         {"protocolo": m.group("protocolo"), "materia": m.group("materia").strip(), "resto": m.group("resto").strip(" .")}
         for m in RE_ADENTRADO.finditer(t)
     ]
     return {"indicacoes": indicacoes, "requerimentos": requerimentos, "ordem_do_dia": itens, "adentrados": adentrados,
-            "chamada": ler_chamada(t)}
+            "chamada": ler_chamada(t), "alertas": alertas}
 
 
 # --------------------------------------------------------------------------- Vínculo com o vereador
@@ -344,6 +448,12 @@ def analisar_ata(t: str) -> dict:
 def casa_nome(nome_na_fonte: str, p: Parlamentar, limiar: float = 0.85) -> bool:
     n = norm(re.sub(r"^VEREADORA?\s+", "", norm(nome_na_fonte)))
     palavras = [x for x in n.split() if x not in PARTICULAS]
+    if not palavras:  # nome vazio não liga a ninguém ("" está contido em qualquer apelido)
+        return False
+    if len(palavras) == 1:
+        # Nome de uma palavra só ("PRIMO", "CHICÃO"): liga só se for igual à primeira palavra de um apelido.
+        # Substring ou semelhança ligariam nomes errados (ex.: "RODRIGO" dentro de "EDUARDO RODRIGO CUSTODIO").
+        return any(ap.split()[0] == palavras[0] for ap in p.apelidos() if ap)
     for ap in p.apelidos():
         if ap and (ap in n or n in ap):
             return True
@@ -438,6 +548,7 @@ def coletar(nome: str, n_sessoes: int, usar_cache: bool) -> dict:
             alertas.append(f"Ata da sessão {s.cod} sem texto extraível (PDF escaneado?): {s.ata_url}")
             continue
         a = analisar_ata(t)
+        alertas += [f"Sessão {s.cod}: {msg}" for msg in a["alertas"]]
         base = {"cod_sessao_plen": s.cod, "data_sessao": s.data, "fonte": s.ata_url}
         resultado["indicacoes"] += [{**base, **i} for i in a["indicacoes"] if e_do_vereador(i["autor_na_ata"])]
         resultado["requerimentos"] += [{**base, **r} for r in a["requerimentos"] if e_do_vereador(r["autor_na_ata"])]

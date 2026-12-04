@@ -194,5 +194,36 @@ class TestColeta(unittest.TestCase):
         self.assertIn("meses", alertas[0])
 
 
+PAGINA_PREFEITO = """<html><head><title>Prefeito Rog&#233;rio Cavalin - Prefeitura de Itupeva</title></head>
+<body><img src="https://ecrie.com.br/sistema/conteudos/imagem/m_77_0_1_10012025161509.jpeg" alt="Prefeito">
+<a href="https://ecrie.com.br/sistema/conteudos/imagem/m_77_0_1_10012025161509.jpeg">ampliar</a></body></html>"""
+
+
+class TestExecutivo(unittest.TestCase):
+    def test_nome_e_foto_da_pagina_oficial(self):
+        self.assertEqual(p.ler_pagina_executivo(PAGINA_PREFEITO, "Prefeito"),
+                         {"nome": "Rogério Cavalin",
+                          "foto_url": "https://ecrie.com.br/sistema/conteudos/imagem/m_77_0_1_10012025161509.jpeg"})
+
+    def test_titulo_sem_o_cargo_e_recusado(self):
+        with self.assertRaises(p.DadosInvalidos):
+            p.ler_pagina_executivo(PAGINA_PREFEITO, "Vice-prefeito")
+
+    def test_mais_de_uma_foto_e_recusada(self):
+        duas = PAGINA_PREFEITO + '<img src="https://ecrie.com.br/sistema/conteudos/imagem/m_77_0_1_99999999999999.jpg">'
+        with self.assertRaises(p.DadosInvalidos):
+            p.ler_pagina_executivo(duas, "Prefeito")
+
+    def test_pagina_fora_do_ar_mantem_o_anterior(self):
+        class Fora:
+            def html(self, url):
+                raise OSError("fora do ar")
+        antes = [{"id": "prefeito", "cargo": "Prefeito", "nome": "Antes"}]
+        alertas = []
+        saida = p.coletar_executivo(Fora(), antes, alertas)
+        self.assertEqual(saida, antes)  # o vice, sem versão anterior, simplesmente não aparece
+        self.assertEqual(len(alertas), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

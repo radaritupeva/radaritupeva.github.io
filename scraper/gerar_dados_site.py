@@ -28,8 +28,8 @@ from classificacao import GRUPOS, TIPOS, classificar, regras_para_json, tipo_da_
 import locais  # noqa: E402
 import subsidios  # noqa: E402
 import fotos  # noqa: E402
-from materias import (materia_do_item, nome_do_autor, separar_autor_adentrado, separar_coautores,  # noqa: E402
-                      tipo_de_autor)
+from materias import (e_eleicao_da_mesa, materia_do_item, nome_do_autor, separar_autor_adentrado,  # noqa: E402
+                      separar_coautores, tipo_de_autor)
 
 SAIDA = sapl.RAIZ / "site" / "dados" / "radar.json"
 MAX_SEM_VINCULO = 0.05  # acima disso (votos ou autorias) a leitura das atas está suspeita
@@ -120,6 +120,20 @@ def gerar(n_sessoes: int = 6, desde: str | None = None) -> dict:
     materias = Materias(dono, alertas)
     votos_total = votos_sem_vinculo = 0
 
+    def votos_da_votacao(lista: list[dict], onde: str) -> list[dict]:
+        """Liga cada voto da ata a um vereador (ou deixa None e alerta). Vale para itens e requerimentos."""
+        nonlocal votos_total, votos_sem_vinculo
+        votos = []
+        for v in lista:
+            cod = dono(v["nome_na_ata"])
+            votos_total += 1
+            if cod is None:
+                votos_sem_vinculo += 1
+                alertas.append(f"{onde}: voto de '{v['nome_na_ata']}' sem vínculo")
+            votos.append({"vereador": cod, "nome_na_ata": v["nome_na_ata"],
+                          "partido_na_ata": v["partido_na_ata"], "voto": v["voto"]})
+        return votos
+
     for s in sessoes:
         deliberativa = sapl.norm(s.tipo) in sapl.TIPOS_DELIBERATIVOS
         presentes_sapl = []
@@ -146,6 +160,8 @@ def gerar(n_sessoes: int = 6, desde: str | None = None) -> dict:
         elif len(t) < 500:
             alertas.append(f"Ata da sessão {s.cod} sem texto extraível: {s.ata_url}")
         a = sapl.analisar_ata(t) if len(t) >= 500 else None
+        if a:
+            alertas += [f"Sessão {s.cod}: {msg}" for msg in a["alertas"]]
 
         if deliberativa:
             chamada = a["chamada"] if a else None
@@ -192,10 +208,17 @@ def gerar(n_sessoes: int = 6, desde: str | None = None) -> dict:
 
         for r in a["requerimentos"]:
             coletiva = tipo_de_autor(r["autor_na_ata"]) == "coletiva"
-            materias.adicionar(
+            req = materias.adicionar(
                 f"REQUERIMENTO|{r['numero']}", "REQUERIMENTO", f"Requerimento nº {r['numero']}", r["ementa"],
                 r["autor_na_ata"], "coletiva" if coletiva else "vereador", oc("Requerimentos", r["resultado"]),
                 {"numero": r["numero"]})
+            if r["votacao_nominal"]:  # votação nominal antes da Ordem do Dia
+                votacoes.append({
+                    "sessao": s.cod, "fonte": s.ata_url, "item": None, "item_na_ata": None, "contexto": "requerimento",
+                    "materia": req["id"], "titulo": f"Requerimento nº {r['numero']}", "texto_na_ata": r["ementa"],
+                    "resultado": r["resultado_votacao"] or r["resultado"],
+                    "votos": votos_da_votacao(r["votacao_nominal"], f"Sessão {s.cod}, requerimento {r['numero']}"),
+                })
 
         for ad in a["adentrados"]:
             autor, ementa = separar_autor_adentrado(ad["resto"], nomes_conhecidos)
@@ -209,29 +232,28 @@ def gerar(n_sessoes: int = 6, desde: str | None = None) -> dict:
                 {"protocolo": ad["protocolo"]})
 
         for item in a["ordem_do_dia"]:
+            if e_eleicao_da_mesa(item["descricao"]):
+                continue  # eleição da Mesa não é matéria: fica fora das contagens (ver materias.py)
+            englobada = bool(item.get("englobada"))  # votado em conjunto com outros itens da mesma faixa
             m = materia_do_item(item["descricao"])
             materia_id = None
             if m:
+                ocorrencia = oc("Ordem do Dia", item["resultado"], item["posicao"])
+                if englobada:
+                    ocorrencia["englobada"] = True
                 materia_id = materias.adicionar(
                     m["chave"], m["tipo"], m["titulo"], m["texto"], m["autor_na_ata"], m["tipo_de_autor"],
-                    oc("Ordem do Dia", item["resultado"], item["posicao"]))["id"]
+                    ocorrencia)["id"]
             else:
                 alertas.append(f"Sessão {s.cod}, item {item['posicao']}: matéria não identificada")
             if not item["votacao_nominal"]:
                 continue
-            votos = []
-            for v in item["votacao_nominal"]:
-                cod = dono(v["nome_na_ata"])
-                votos_total += 1
-                if cod is None:
-                    votos_sem_vinculo += 1
-                    alertas.append(f"Sessão {s.cod}, item {item['posicao']}: voto de '{v['nome_na_ata']}' sem vínculo")
-                votos.append({"vereador": cod, "nome_na_ata": v["nome_na_ata"],
-                              "partido_na_ata": v["partido_na_ata"], "voto": v["voto"]})
             votacoes.append({
                 "sessao": s.cod, "fonte": s.ata_url, "item": item["posicao"], "item_na_ata": item["ordem"],
-                "materia": materia_id, "titulo": titulo_materia(item["descricao"]),
-                "texto_na_ata": item["descricao"], "resultado": item["resultado"], "votos": votos,
+                "contexto": "item", "materia": materia_id, "titulo": titulo_materia(item["descricao"]),
+                "texto_na_ata": item["descricao"], "resultado": item["resultado"],
+                "votos": votos_da_votacao(item["votacao_nominal"], f"Sessão {s.cod}, item {item['posicao']}"),
+                **({"englobada": True} if englobada else {}),
             })
 
     if votos_total and votos_sem_vinculo / votos_total > MAX_SEM_VINCULO:
