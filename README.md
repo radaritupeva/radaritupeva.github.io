@@ -67,6 +67,7 @@ Os textos são descritivos: não afirmam que um problema continua, não há bot�
 - **Subsídio.** Cópia da página oficial "Subsídios de Vereadores e Presidente" (`scraper/subsidios.py`), com o ano de cada valor e o link. O site mostra o ano mais recente publicado e avisa quando a página não traz os anos seguintes. Não há contador nem estimativa. Se a página falhar, o robô mantém o último valor lido e emite alerta.
 - **Página do vereador.** Medidor de presença, divisão das propostas nos 5 grupos e filtro de votos por tipo (todos, não votou "aprovo", aprovou, rejeitou, absteve-se, ausente).
 - **Bairros.** Filtro por tema, com o número de pedidos de cada tema.
+- **Contagem de visitas.** Feita pelo [GoatCounter](https://www.goatcounter.com/), que não usa cookies nem guarda dados pessoais. Cada tela é contada pelo caminho da rota (ex.: `/vereador/30`); o texto digitado na busca não é enviado. O total aparece no rodapé e a página Sobre explica a contagem. Se o serviço estiver fora do ar ou bloqueado, o site funciona normalmente, sem o número.
 
 ## Publicação automática
 

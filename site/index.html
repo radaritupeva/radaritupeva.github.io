@@ -9,6 +9,11 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="estilo.css">
   <script src="app.js" defer></script>
+  <!-- Contagem de visitas (GoatCounter: sem cookies, sem dados pessoais). A contagem de cada
+       tela é feita por contarVisita() em app.js, porque a navegação usa "#". -->
+  <script id="goatcounter" data-goatcounter="https://radaritupeva.goatcounter.com/count"
+          data-goatcounter-settings='{"no_onload": true}'
+          async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -41,6 +46,7 @@
         Todos os dados vêm do <a href="http://sapl.itupeva.sp.leg.br/sapl" target="_blank" rel="noopener">sistema oficial da Câmara</a>.</p>
       <p id="rodape-atualizacao"></p>
       <p id="rodape-contato"></p>
+      <p id="rodape-visitas" hidden></p>
       <p><a href="#/sobre">Como os dados são obtidos e como corrigir um erro</a></p>
     </div>
   </footer>
