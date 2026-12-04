@@ -1,4 +1,4 @@
-"""Confere a estrutura de site/dados/radar.json antes da publicação.
+"""Confere a estrutura de site/dados/radar.json (e de site/dados/prefeitura.json) antes da publicação.
 
 É a última barreira do deploy automático: se faltar alguma parte, se uma lista vier
 vazia ou se algum dado vier sem link para a fonte oficial, o script termina com
@@ -16,6 +16,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
 ARQUIVO = SITE / "dados" / "radar.json"
+ARQUIVO_PREFEITURA = SITE / "dados" / "prefeitura.json"
 
 MIN_VEREADORES = 9  # Itupeva tem 13 cadeiras
 CHAVES = {
@@ -110,22 +111,65 @@ def validar(d: dict) -> list[str]:
     return erros
 
 
-def main() -> int:
-    caminho = Path(sys.argv[1]) if len(sys.argv) > 1 else ARQUIVO
+def _numero(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def validar_prefeitura(d: dict) -> list[str]:
+    """Receitas e despesas da Prefeitura (scraper/prefeitura.py): todo ano com fonte, conferência e totais."""
+    erros: list[str] = []
+    anos = d.get("anos")
+    if not isinstance(anos, list) or not anos:
+        return ["prefeitura: nenhum ano"]
+    for a in anos:
+        rot = f"prefeitura {a.get('ano')}"
+        fonte = a.get("fonte") or {}
+        if not all(_url(fonte.get(k)) for k in ("pagina", "despesas", "receitas")):
+            erros.append(f"{rot}: sem link da fonte")
+        if (a.get("conferencia") or {}).get("confere") is not True:
+            erros.append(f"{rot}: soma não conferida com o total do TCE")
+        meses = a.get("meses")
+        if not isinstance(meses, list) or not meses or not all(isinstance(m, int) and 1 <= m <= 12 for m in meses):
+            erros.append(f"{rot}: meses ausentes ou inválidos")
+        rec, desp = a.get("receitas") or {}, a.get("despesas") or {}
+        if not _numero(rec.get("total")) or not rec.get("principais") or not rec.get("por_mes"):
+            erros.append(f"{rot}: receitas incompletas")
+        total = desp.get("total") or {}
+        if not all(_numero(total.get(k)) for k in ("empenhado", "liquidado", "pago")):
+            erros.append(f"{rot}: totais de despesa ausentes")
+        for chave in ("por_mes", "por_funcao", "por_grupo", "por_modalidade"):
+            if not desp.get(chave):
+                erros.append(f"{rot}: despesas sem '{chave}'")
+        if not (desp.get("credores") or {}).get("principais"):
+            erros.append(f"{rot}: lista de credores vazia")
+    return erros
+
+
+def ler_e_validar(caminho: Path, funcao) -> list[str]:
     try:
         d = json.loads(caminho.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        erros = [f"não foi possível ler {caminho}: {e}"]
-    else:
-        erros = validar(d) if isinstance(d, dict) else ["o arquivo não é um objeto JSON"]
+        return [f"não foi possível ler {caminho}: {e}"]
+    return funcao(d) if isinstance(d, dict) else [f"{caminho.name} não é um objeto JSON"]
+
+
+def main() -> int:
+    caminho = Path(sys.argv[1]) if len(sys.argv) > 1 else ARQUIVO
+    erros = ler_e_validar(caminho, validar)
+    # o painel da Prefeitura é opcional, mas, se o arquivo existe, ele passa pela mesma barreira
+    if len(sys.argv) == 1 and ARQUIVO_PREFEITURA.exists():
+        erros += ler_e_validar(ARQUIVO_PREFEITURA, validar_prefeitura)
     no_github = os.environ.get("GITHUB_ACTIONS") == "true"
     for e in erros[:50]:
         print(f"::error title=Dados inválidos::{e}" if no_github else f"ERRO: {e}", file=sys.stderr)
     if erros:
         print(f"{len(erros)} problema(s) em {caminho}. O site não deve ser publicado.", file=sys.stderr)
         return 1
+    d = json.loads(caminho.read_text(encoding="utf-8"))
     print(f"{caminho.name} válido: {len(d['vereadores'])} vereadores, {len(d['sessoes'])} sessões, "
           f"{len(d['materias'])} matérias, {len(d['votacoes'])} votações nominais.")
+    if len(sys.argv) == 1 and ARQUIVO_PREFEITURA.exists():
+        print(f"{ARQUIVO_PREFEITURA.name} válido.")
     return 0
 
 

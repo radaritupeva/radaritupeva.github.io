@@ -49,7 +49,7 @@ A regra de classificação deve ficar em um só lugar, ser testável e ser fáci
 
 - **Front-end:** HTML, CSS (Tailwind ou CSS puro, priorizando leveza) e JavaScript puro ou React estático. Mobile-first.
 - **Dados:** arquivos JSON versionados no repositório, gerados pelo scraper e lidos pelo front-end.
-- **Automação:** [.github/workflows/deploy.yml](.github/workflows/deploy.yml) roda diariamente às 03h17 (horário de Brasília): testes → coleta → `validar_dados.py` → auditoria → commit do JSON → deploy no GitHub Pages. Se qualquer etapa falhar, o deploy é interrompido e o site anterior continua no ar. Detalhes no README, na seção "Publicação automática".
+- **Automação:** [.github/workflows/deploy.yml](.github/workflows/deploy.yml) roda diariamente às 03h17 (horário de Brasília): testes → coleta da Câmara → coleta da Prefeitura → `validar_dados.py` → auditoria → commit dos JSON → deploy no GitHub Pages. Se qualquer etapa falhar, o deploy é interrompido e o site anterior continua no ar. Detalhes no README, na seção "Publicação automática".
 - **Ambiente de desenvolvimento:** Claude Code dentro do VS Code, com o repositório no GitHub.
 
 > Quando a estrutura de pastas, a linguagem do scraper e os comandos de build e teste forem definidos, registre-os aqui (seção "Comandos").
@@ -72,7 +72,10 @@ C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\poc_vereador.py --veread
 # o workflow usa a data em DESDE, no topo de deploy.yml; --sessoes N usa apenas as N mais recentes
 C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\gerar_dados_site.py --desde 01/01/2026
 
-# conferir a estrutura do JSON (a mesma checagem que barra o deploy)
+# gerar o painel da Prefeitura (arquivos do TCE-SP, desde 2025) em site/dados/prefeitura.json
+C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\prefeitura.py
+
+# conferir a estrutura dos JSON (a mesma checagem que barra o deploy)
 C:\Tools\python-envs\itupeva\Scripts\python.exe scraper\validar_dados.py
 
 # auditar os dados contra o portal (relatório em auditoria/relatorio.md; código 1 se houver divergência)
@@ -98,6 +101,16 @@ No terminal do Windows, defina `PYTHONIOENCODING=utf-8` para ver os acentos corr
 - Não há botão para cobrar o vereador nem mensagem pronta (decisão de dezembro de 2026: uma mensagem pronta afirmaria que o problema continua, o que o princípio 5 manda não presumir).
 - O canal de correções fica em `CONTATO_CORRECOES`, no topo de `app.js`.
 - Visitas: GoatCounter (`radaritupeva.goatcounter.com`, sem cookies). O script em `index.html` não conta sozinho (`no_onload`); `contarVisita()` em `app.js` conta cada rota, só com o caminho (nunca o `?q=` da busca). O total aparece no rodapé, lido de `/counter/TOTAL.json`; se falhar, o rodapé segue sem ele. A seção "Contagem de visitas" de `telaSobre` explica a contagem.
+
+## Prefeitura
+
+- Aba `#/prefeitura` (primeira do menu), separada das telas dos vereadores. Dados em `site/dados/prefeitura.json`, carregado só quando a aba é aberta.
+- Coleta e todas as somas ficam em [scraper/prefeitura.py](scraper/prefeitura.py), com testes em [tests/test_prefeitura.py](tests/test_prefeitura.py). O navegador não soma lançamentos; só formata e calcula percentuais.
+- Fonte: arquivos "Receita Detalhada" e "Despesa Detalhada" do TCE-SP, por ano, desde `ANO_INICIAL = 2025`. Só o órgão Prefeitura entra.
+- A soma do município inteiro tem de bater ao centavo com os totais da página do TCE-SP; senão o ano mantém a versão anterior. Uma falha na coleta da Prefeitura não barra a atualização dos dados da Câmara.
+- Privacidade: pessoas físicas só somadas, sem nomes; o histórico das despesas não é copiado. A folha (credor = o próprio Município) fica fora da lista de credores.
+- Neutralidade: sem comparação entre anos, sem saldo e sem avaliação da gestão. Receita em azul e despesa em âmbar (`.s-receita`, `.s-despesa`), nunca verde ou vermelho.
+- Mudou uma regra? Atualize juntos: `prefeitura.py`, os testes, a seção "Prefeitura: receitas e despesas" do README.md e a seção "Prefeitura: receitas e despesas" de `telaSobre` em `site/app.js`.
 
 ## Classificação das matérias
 
@@ -125,6 +138,7 @@ No terminal do Windows, defina `PYTHONIOENCODING=utf-8` para ver os acentos corr
 - Presença: chamada nominal na ata (critério do projeto) e lista em HTML por sessão no SAPL (segunda fonte). Propostas e votos atuais: só no texto das atas em PDF.
 - A pesquisa de matérias do SAPL está fora do ar (503) e o cadastro de matérias parou em 2021.
 - Votações nominais usam o nome civil do vereador; o resto usa o nome parlamentar.
+- Prefeitura: o portal da Prefeitura (Citynex) é interativo e não é lido. O robô usa os arquivos CSV por ano do TCE-SP (`transparencia.tce.sp.gov.br/municipio/itupeva/<ano>`). Detalhes em [docs/fontes-de-dados.md](docs/fontes-de-dados.md).
 
 ## Convenções
 

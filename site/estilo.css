@@ -304,8 +304,32 @@ select.campo { background: #fff; color: var(--texto); }
 .medidor-fill { display: block; height: 100%; background: #257de0; border-radius: 999px; }
 .numero .medidor { margin-bottom: 0; }
 
+/* Prefeitura: duas séries fixas, validadas para daltonismo (azul e âmbar da paleta dos grupos), sem verde nem
+   vermelho. Receita é sempre azul e despesa é sempre âmbar; o valor escrito ao lado de cada barra dá a leitura. */
+.s-receita { --serie: #257de0; }
+.s-despesa { --serie: #f2a600; }
+.amostra.s-receita, .amostra.s-despesa { background: var(--serie); }
+.pf-secao { margin: 36px 0 0; }
+.pf-secao > h2 { margin-top: 0; }
+.pf-sub { margin: 20px 0 4px; font-size: 17px; }
+.pf-kpis .numero strong { font-size: 20px; }
+.pf-barras { list-style: none; margin: 8px 0; padding: 0; border-top: 1px solid var(--borda); }
+.pf-barras li { padding: 8px 0 6px; border-bottom: 1px solid var(--borda); }
+.pf-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.pf-nome { flex: 1; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+.pf-valor { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.pf-barra { display: block; height: 8px; background: var(--fundo-suave); border-radius: 999px; margin: 5px 0 3px; overflow: hidden; }
+.pf-barra > span { display: block; height: 100%; min-width: 2px; background: var(--serie); border-radius: 0 4px 4px 0; }
+.pf-barras .meta { margin: 0; }
+.pf-legenda { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 6px; }
+.pf-meses td, .pf-meses th { padding: 7px 6px; }
+.pf-meses td { white-space: nowrap; width: 40%; font-weight: 600; }
+.pf-meses .pf-barra { margin: 4px 0 0; }
+.pf-outros { font-size: 15px; }
+.indice a[href*="/prefeitura/"] { padding: 6px 12px; font-size: 14px; min-height: 36px; }
+
 @media (forced-colors: active) {
-  .seg, .amostra, .medidor-fill { forced-color-adjust: none; }
+  .seg, .amostra, .medidor-fill, .pf-barra > span { forced-color-adjust: none; }
 }
 
 /* Rodapé */

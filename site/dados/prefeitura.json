@@ -1,0 +1,939 @@
+{
+ "gerado_em": "2026-12-04T19:43:06+00:00",
+ "orgao": "PREFEITURA MUNICIPAL DE ITUPEVA",
+ "ano_inicial": 2025,
+ "portal": "https://transparencia.tce.sp.gov.br/municipio/itupeva",
+ "anos": [
+  {
+   "ano": 2026,
+   "meses": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fonte": {
+    "pagina": "https://transparencia.tce.sp.gov.br/municipio/itupeva/2026",
+    "despesas": "https://transparencia.tce.sp.gov.br/sites/default/files/csv/despesas-itupeva-2026.zip",
+    "receitas": "https://transparencia.tce.sp.gov.br/sites/default/files/csv/receitas-itupeva-2026.zip",
+    "fornecedores": "https://transparencia.tce.sp.gov.br/municipio/itupeva/2026/despesas-fornecedor",
+    "atualizado_em": "25/11/2026"
+   },
+   "conferencia": {
+    "receita_municipio": 594324054.38,
+    "despesa_empenhada_municipio": 587521203.92,
+    "confere": true
+   },
+   "receitas": {
+    "total": 548775332.38,
+    "por_mes": [
+     {
+      "mes": 1,
+      "arrecadado": 52521064.23
+     },
+     {
+      "mes": 2,
+      "arrecadado": 45757449.78
+     },
+     {
+      "mes": 3,
+      "arrecadado": 83800441.74
+     },
+     {
+      "mes": 4,
+      "arrecadado": 52214641.86
+     },
+     {
+      "mes": 5,
+      "arrecadado": 51423050.03
+     },
+     {
+      "mes": 6,
+      "arrecadado": 55788646.32
+     },
+     {
+      "mes": 7,
+      "arrecadado": 52726143.14
+     },
+     {
+      "mes": 8,
+      "arrecadado": 51099280.02
+     },
+     {
+      "mes": 9,
+      "arrecadado": 55280647.49
+     },
+     {
+      "mes": 10,
+      "arrecadado": 48163967.77
+     }
+    ],
+    "por_tipo": [
+     {
+      "nome": "Transferências Correntes",
+      "arrecadado": 310858953.81
+     },
+     {
+      "nome": "Impostos, Taxas e Contribuições de Melhoria",
+      "arrecadado": 207192502.34
+     },
+     {
+      "nome": "Contribuições",
+      "arrecadado": 10234610.11
+     },
+     {
+      "nome": "Receita Patrimonial",
+      "arrecadado": 8336209.49
+     },
+     {
+      "nome": "Transferências de Capital",
+      "arrecadado": 6202658.52
+     },
+     {
+      "nome": "Outras Receitas Correntes",
+      "arrecadado": 4370555.86
+     },
+     {
+      "nome": "Operações de Crédito",
+      "arrecadado": 1499058.77
+     },
+     {
+      "nome": "Receita de Serviços",
+      "arrecadado": 80783.48
+     }
+    ],
+    "principais": [
+     {
+      "nome": "Cota-Parte do ICMS",
+      "arrecadado": 146325654.97
+     },
+     {
+      "nome": "Imposto sobre a Propriedade Predial e Territorial Urbana",
+      "arrecadado": 73342424.5
+     },
+     {
+      "nome": "Impostos sobre Serviços",
+      "arrecadado": 60701815.59
+     },
+     {
+      "nome": "Cota-Parte do Fundo de Participação dos Municípios - FPM",
+      "arrecadado": 59729574.39
+     },
+     {
+      "nome": "Transferências de Recursos do Fundo de Manutenção e Desenvolvimento da Educação Básica e de Valorização dos Profissionais da Educação - FUNDEB",
+      "arrecadado": 45285334.09
+     },
+     {
+      "nome": "Cota-Parte do IPVA",
+      "arrecadado": 28901641.21
+     },
+     {
+      "nome": "Impostos sobre Transmissão \"Inter Vivos\" de Bens Imóveis e de Direitos Reais sobre Imóveis",
+      "arrecadado": 28523474.19
+     },
+     {
+      "nome": "Imposto sobre a Renda - Retido na Fonte",
+      "arrecadado": 22223387.42
+     },
+     {
+      "nome": "Taxas pela Prestação de Serviços em Geral",
+      "arrecadado": 20618695.23
+     },
+     {
+      "nome": "Transferências de Recursos do Sistema Único de Saúde - SUS - Repasses Fundo a Fundo - Bloco de Manutenção das Ações e Serviços Públicos de Saúde",
+      "arrecadado": 10845571.67
+     }
+    ],
+    "demais": {
+     "quantidade": 39,
+     "arrecadado": 52277759.12
+    }
+   },
+   "despesas": {
+    "lancamentos": 34446,
+    "total": {
+     "empenhado": 559385849.35,
+     "liquidado": 454884585.23,
+     "pago": 445872151.09
+    },
+    "por_mes": [
+     {
+      "mes": 1,
+      "empenhado": 244661047.96,
+      "liquidado": 29053333.06,
+      "pago": 21458987.15
+     },
+     {
+      "mes": 2,
+      "empenhado": 34685945.53,
+      "liquidado": 38276519.87,
+      "pago": 34036015.48
+     },
+     {
+      "mes": 3,
+      "empenhado": 35965423.22,
+      "liquidado": 53557346.4,
+      "pago": 45516098.79
+     },
+     {
+      "mes": 4,
+      "empenhado": 28567467.45,
+      "liquidado": 47633593.44,
+      "pago": 46728209.59
+     },
+     {
+      "mes": 5,
+      "empenhado": 44744178.61,
+      "liquidado": 44851053.62,
+      "pago": 48259382.13
+     },
+     {
+      "mes": 6,
+      "empenhado": 36334896.36,
+      "liquidado": 45683532.97,
+      "pago": 49885584.02
+     },
+     {
+      "mes": 7,
+      "empenhado": 25957691.61,
+      "liquidado": 49518846.38,
+      "pago": 52388654.97
+     },
+     {
+      "mes": 8,
+      "empenhado": 44568056.06,
+      "liquidado": 52899355.53,
+      "pago": 47083766.93
+     },
+     {
+      "mes": 9,
+      "empenhado": 32089187.4,
+      "liquidado": 44254612.83,
+      "pago": 49280009.14
+     },
+     {
+      "mes": 10,
+      "empenhado": 31811955.15,
+      "liquidado": 49156391.13,
+      "pago": 51235442.89
+     }
+    ],
+    "por_funcao": [
+     {
+      "nome": "EDUCAÇÃO",
+      "empenhado": 174077616.51,
+      "pago": 144133864.52
+     },
+     {
+      "nome": "SAÚDE",
+      "empenhado": 157570486.82,
+      "pago": 122702100.61
+     },
+     {
+      "nome": "URBANISMO",
+      "empenhado": 73444031.28,
+      "pago": 52725129.96
+     },
+     {
+      "nome": "ADMINISTRAÇÃO",
+      "empenhado": 41098560.39,
+      "pago": 33668691.6
+     },
+     {
+      "nome": "ENCARGOS ESPECIAIS",
+      "empenhado": 33558370.7,
+      "pago": 27344361.35
+     },
+     {
+      "nome": "SEGURANÇA PÚBLICA",
+      "empenhado": 24682001.83,
+      "pago": 19046634.88
+     },
+     {
+      "nome": "ASSISTÊNCIA SOCIAL",
+      "empenhado": 16028988.08,
+      "pago": 12772028.68
+     },
+     {
+      "nome": "TRANSPORTE",
+      "empenhado": 10000000.0,
+      "pago": 8449602.49
+     },
+     {
+      "nome": "JUDICIÁRIA",
+      "empenhado": 8893645.23,
+      "pago": 8203256.71
+     },
+     {
+      "nome": "DESPORTO E LAZER",
+      "empenhado": 8508709.54,
+      "pago": 7109464.22
+     },
+     {
+      "nome": "CULTURA",
+      "empenhado": 3003534.76,
+      "pago": 2465084.03
+     },
+     {
+      "nome": "COMÉRCIO E SERVIÇOS",
+      "empenhado": 2280758.76,
+      "pago": 1717519.28
+     },
+     {
+      "nome": "COMUNICAÇÕES",
+      "empenhado": 2036057.74,
+      "pago": 1677977.42
+     },
+     {
+      "nome": "GESTÃO AMBIENTAL",
+      "empenhado": 1865792.36,
+      "pago": 1665180.0
+     },
+     {
+      "nome": "AGRICULTURA",
+      "empenhado": 1434163.57,
+      "pago": 1321523.77
+     },
+     {
+      "nome": "INDÚSTRIA",
+      "empenhado": 903131.78,
+      "pago": 869731.57
+     }
+    ],
+    "por_grupo": [
+     {
+      "nome": "Outras despesas correntes",
+      "empenhado": 306340715.86,
+      "pago": 210284072.18
+     },
+     {
+      "nome": "Pessoal e encargos sociais",
+      "empenhado": 200566146.79,
+      "pago": 198044413.85
+     },
+     {
+      "nome": "Amortização da dívida",
+      "empenhado": 22356655.14,
+      "pago": 18931242.87
+     },
+     {
+      "nome": "Investimentos",
+      "empenhado": 18920616.0,
+      "pago": 10199303.71
+     },
+     {
+      "nome": "Juros e encargos da dívida",
+      "empenhado": 11201715.56,
+      "pago": 8413118.48
+     }
+    ],
+    "por_modalidade": [
+     {
+      "nome": "OUTROS/NÃO APLICÁVEL",
+      "empenhado": 322721323.97
+     },
+     {
+      "nome": "PREGÃO ELETRÔNICO",
+      "empenhado": 74813808.02
+     },
+     {
+      "nome": "DISPENSA DE LICITAÇÃO",
+      "empenhado": 57718556.67
+     },
+     {
+      "nome": "PREGÃO PRESENCIAL",
+      "empenhado": 48124807.5
+     },
+     {
+      "nome": "CONCORRÊNCIA",
+      "empenhado": 43204492.65
+     },
+     {
+      "nome": "INEXIGÍVEL",
+      "empenhado": 12461243.73
+     },
+     {
+      "nome": "CONVITE",
+      "empenhado": 341616.81
+     }
+    ],
+    "credores": {
+     "principais": [
+      {
+       "nome": "INSTITUTO MORGAN DE EDUCACAO, SAUDE E ESPORTES",
+       "cnpj": "10733807000197",
+       "pago": 31495075.47
+      },
+      {
+       "nome": "VIACAO ITUPEVA LTDA",
+       "cnpj": "69004083000193",
+       "pago": 23582905.34
+      },
+      {
+       "nome": "INSTITUTO DE PREVIDENCIA SOCIAL DOS SERVIDORES MUNICIPAIS DE ITUPEVA",
+       "cnpj": "23907409000191",
+       "pago": 19416707.91
+      },
+      {
+       "nome": "LITUCERA LIMPEZA E ENGENHARIA LTDA",
+       "cnpj": "62011788000199",
+       "pago": 15071032.26
+      },
+      {
+       "nome": "CAIXA ECONOMICA FEDERAL",
+       "cnpj": "00360305000104",
+       "pago": 13254996.27
+      },
+      {
+       "nome": "BANDEIRANTES COMERCIO DE DESCARTAVEIS LTDA ME",
+       "cnpj": "68258268000161",
+       "pago": 12292338.3
+      },
+      {
+       "nome": "MINISTERIO DA ECONOMIA RECEITA FEDERAL",
+       "cnpj": "00394460005887",
+       "pago": 12074006.75
+      },
+      {
+       "nome": "ACCREDITO GESTAO DE BENEFICIOS",
+       "cnpj": "30301043000178",
+       "pago": 11708375.84
+      },
+      {
+       "nome": "CONSORCIO INTERMUNICIPAL DE SAUDE NA REGIAO METROPOLITANA DE CAMPINAS NORTE CISMETRO",
+       "cnpj": "19947645000164",
+       "pago": 10165463.4
+      },
+      {
+       "nome": "SAO PAULO TRIBUNAL DE JUSTICA",
+       "cnpj": "51174001000193",
+       "pago": 9213435.5
+      },
+      {
+       "nome": "COMERCIAL JOAO AFONSO LTDA",
+       "cnpj": "53437315000167",
+       "pago": 8794604.0
+      },
+      {
+       "nome": "INSTITUTO NACIONAL DO SEGURO SOCIAL INSS",
+       "cnpj": "29979036000140",
+       "pago": 4559378.26
+      },
+      {
+       "nome": "NAT NUTRI ALIMENTOS EIRELI",
+       "cnpj": "21813311000140",
+       "pago": 4032690.59
+      },
+      {
+       "nome": "CPFL CIA PIRATININGA FORCA LUZ",
+       "cnpj": "04172213000151",
+       "pago": 3780761.31
+      },
+      {
+       "nome": "H SOUZA GONCALVES COMERCIAL LTDA",
+       "cnpj": "14776040000134",
+       "pago": 3184000.0
+      }
+     ],
+     "demais_pj": {
+      "quantidade": 456,
+      "pago": 72165608.34
+     },
+     "folha_municipio": 189689127.09,
+     "pessoas_fisicas": {
+      "quantidade": 242,
+      "pago": 1391644.46
+     },
+     "outros": 0.0
+    }
+   }
+  },
+  {
+   "ano": 2025,
+   "meses": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "fonte": {
+    "pagina": "https://transparencia.tce.sp.gov.br/municipio/itupeva/2025",
+    "despesas": "https://transparencia.tce.sp.gov.br/sites/default/files/csv/despesas-itupeva-2025.zip",
+    "receitas": "https://transparencia.tce.sp.gov.br/sites/default/files/csv/receitas-itupeva-2025.zip",
+    "fornecedores": "https://transparencia.tce.sp.gov.br/municipio/itupeva/2025/despesas-fornecedor",
+    "atualizado_em": "06/03/2026"
+   },
+   "conferencia": {
+    "receita_municipio": 673414848.69,
+    "despesa_empenhada_municipio": 579807094.14,
+    "confere": true
+   },
+   "receitas": {
+    "total": 611569567.94,
+    "por_mes": [
+     {
+      "mes": 1,
+      "arrecadado": 49626799.0
+     },
+     {
+      "mes": 2,
+      "arrecadado": 48232294.42
+     },
+     {
+      "mes": 3,
+      "arrecadado": 63667929.0
+     },
+     {
+      "mes": 4,
+      "arrecadado": 47958513.58
+     },
+     {
+      "mes": 5,
+      "arrecadado": 48411533.55
+     },
+     {
+      "mes": 6,
+      "arrecadado": 42662006.54
+     },
+     {
+      "mes": 7,
+      "arrecadado": 52806586.33
+     },
+     {
+      "mes": 8,
+      "arrecadado": 43457516.5
+     },
+     {
+      "mes": 9,
+      "arrecadado": 53184056.43
+     },
+     {
+      "mes": 10,
+      "arrecadado": 52488048.65
+     },
+     {
+      "mes": 11,
+      "arrecadado": 47921626.27
+     },
+     {
+      "mes": 12,
+      "arrecadado": 61152657.67
+     }
+    ],
+    "por_tipo": [
+     {
+      "nome": "Transferências Correntes",
+      "arrecadado": 350770995.47
+     },
+     {
+      "nome": "Impostos, Taxas e Contribuições de Melhoria",
+      "arrecadado": 226968017.85
+     },
+     {
+      "nome": "Contribuições",
+      "arrecadado": 11827906.33
+     },
+     {
+      "nome": "Transferências de Capital",
+      "arrecadado": 8593278.61
+     },
+     {
+      "nome": "Receita Patrimonial",
+      "arrecadado": 7155830.25
+     },
+     {
+      "nome": "Outras Receitas Correntes",
+      "arrecadado": 3946439.94
+     },
+     {
+      "nome": "Operações de Crédito",
+      "arrecadado": 2184516.96
+     },
+     {
+      "nome": "Receita de Serviços",
+      "arrecadado": 96359.66
+     },
+     {
+      "nome": "Outras Receitas Correntes - Intra OFSS",
+      "arrecadado": 26222.87
+     }
+    ],
+    "principais": [
+     {
+      "nome": "Cota-Parte do ICMS",
+      "arrecadado": 161243564.38
+     },
+     {
+      "nome": "Imposto sobre a Propriedade Predial e Territorial Urbana",
+      "arrecadado": 80664135.44
+     },
+     {
+      "nome": "Impostos sobre Serviços",
+      "arrecadado": 69469422.69
+     },
+     {
+      "nome": "Cota-Parte do Fundo de Participação dos Municípios - FPM",
+      "arrecadado": 69245925.98
+     },
+     {
+      "nome": "Transferências de Recursos do Fundo de Manutenção e Desenvolvimento da Educação Básica e de Valorização dos Profissionais da Educação - FUNDEB",
+      "arrecadado": 55164041.63
+     },
+     {
+      "nome": "Imposto sobre a Renda - Retido na Fonte",
+      "arrecadado": 26974880.95
+     },
+     {
+      "nome": "Impostos sobre Transmissão \"Inter Vivos\" de Bens Imóveis e de Direitos Reais sobre Imóveis",
+      "arrecadado": 26584863.18
+     },
+     {
+      "nome": "Cota-Parte do IPVA",
+      "arrecadado": 26013186.87
+     },
+     {
+      "nome": "Taxas pela Prestação de Serviços em Geral",
+      "arrecadado": 21610222.93
+     },
+     {
+      "nome": "Transferências de Recursos do Sistema Único de Saúde - SUS - Repasses Fundo a Fundo - Bloco de Manutenção das Ações e Serviços Públicos de Saúde",
+      "arrecadado": 15680834.53
+     }
+    ],
+    "demais": {
+     "quantidade": 43,
+     "arrecadado": 58918489.36
+    }
+   },
+   "despesas": {
+    "lancamentos": 40920,
+    "total": {
+     "empenhado": 551769601.31,
+     "liquidado": 532999343.78,
+     "pago": 507543455.43
+    },
+    "por_mes": [
+     {
+      "mes": 1,
+      "empenhado": 176178876.69,
+      "liquidado": 26578829.1,
+      "pago": 19720217.09
+     },
+     {
+      "mes": 2,
+      "empenhado": 81848139.12,
+      "liquidado": 39299277.95,
+      "pago": 32522321.93
+     },
+     {
+      "mes": 3,
+      "empenhado": 15302674.25,
+      "liquidado": 38287193.55,
+      "pago": 32680397.88
+     },
+     {
+      "mes": 4,
+      "empenhado": 35642796.62,
+      "liquidado": 46253002.39,
+      "pago": 42272272.16
+     },
+     {
+      "mes": 5,
+      "empenhado": 20943021.66,
+      "liquidado": 45402496.17,
+      "pago": 43192608.0
+     },
+     {
+      "mes": 6,
+      "empenhado": 34008238.31,
+      "liquidado": 37789478.54,
+      "pago": 41908227.73
+     },
+     {
+      "mes": 7,
+      "empenhado": 38706159.84,
+      "liquidado": 44418634.36,
+      "pago": 45337979.21
+     },
+     {
+      "mes": 8,
+      "empenhado": 25639986.15,
+      "liquidado": 39929241.31,
+      "pago": 42365571.59
+     },
+     {
+      "mes": 9,
+      "empenhado": 31048847.19,
+      "liquidado": 46984011.22,
+      "pago": 45457516.35
+     },
+     {
+      "mes": 10,
+      "empenhado": 31135987.87,
+      "liquidado": 47474683.45,
+      "pago": 49706488.63
+     },
+     {
+      "mes": 11,
+      "empenhado": 33212264.19,
+      "liquidado": 45184746.0,
+      "pago": 44142372.54
+     },
+     {
+      "mes": 12,
+      "empenhado": 28102609.42,
+      "liquidado": 75397749.74,
+      "pago": 68237482.32
+     }
+    ],
+    "por_funcao": [
+     {
+      "nome": "EDUCAÇÃO",
+      "empenhado": 173692882.99,
+      "pago": 166491444.6
+     },
+     {
+      "nome": "SAÚDE",
+      "empenhado": 148113815.3,
+      "pago": 131819231.03
+     },
+     {
+      "nome": "URBANISMO",
+      "empenhado": 67359866.62,
+      "pago": 56053790.4
+     },
+     {
+      "nome": "ENCARGOS ESPECIAIS",
+      "empenhado": 50335716.29,
+      "pago": 50335652.77
+     },
+     {
+      "nome": "ADMINISTRAÇÃO",
+      "empenhado": 39436371.4,
+      "pago": 36115060.05
+     },
+     {
+      "nome": "SEGURANÇA PÚBLICA",
+      "empenhado": 23115121.09,
+      "pago": 22008165.22
+     },
+     {
+      "nome": "ASSISTÊNCIA SOCIAL",
+      "empenhado": 14691695.41,
+      "pago": 13248256.41
+     },
+     {
+      "nome": "JUDICIÁRIA",
+      "empenhado": 9352362.87,
+      "pago": 8962573.41
+     },
+     {
+      "nome": "DESPORTO E LAZER",
+      "empenhado": 8866814.25,
+      "pago": 8479209.56
+     },
+     {
+      "nome": "TRANSPORTE",
+      "empenhado": 4287455.13,
+      "pago": 4079768.4
+     },
+     {
+      "nome": "COMÉRCIO E SERVIÇOS",
+      "empenhado": 2509689.94,
+      "pago": 2422176.95
+     },
+     {
+      "nome": "GESTÃO AMBIENTAL",
+      "empenhado": 2438043.76,
+      "pago": 2257314.79
+     },
+     {
+      "nome": "CULTURA",
+      "empenhado": 3370814.52,
+      "pago": 2201089.81
+     },
+     {
+      "nome": "AGRICULTURA",
+      "empenhado": 2456032.69,
+      "pago": 1646375.9
+     },
+     {
+      "nome": "COMUNICAÇÕES",
+      "empenhado": 1464977.44,
+      "pago": 1152760.74
+     },
+     {
+      "nome": "INDÚSTRIA",
+      "empenhado": 277941.61,
+      "pago": 270585.39
+     }
+    ],
+    "por_grupo": [
+     {
+      "nome": "Pessoal e encargos sociais",
+      "empenhado": 228375787.36,
+      "pago": 226006755.16
+     },
+     {
+      "nome": "Outras despesas correntes",
+      "empenhado": 248761454.7,
+      "pago": 213023843.0
+     },
+     {
+      "nome": "Amortização da dívida",
+      "empenhado": 34741520.97,
+      "pago": 34741457.45
+     },
+     {
+      "nome": "Investimentos",
+      "empenhado": 24296642.96,
+      "pago": 18177204.5
+     },
+     {
+      "nome": "Juros e encargos da dívida",
+      "empenhado": 15594195.32,
+      "pago": 15594195.32
+     }
+    ],
+    "por_modalidade": [
+     {
+      "nome": "OUTROS/NÃO APLICÁVEL",
+      "empenhado": 348533280.8
+     },
+     {
+      "nome": "DISPENSA DE LICITAÇÃO",
+      "empenhado": 73425039.1
+     },
+     {
+      "nome": "PREGÃO PRESENCIAL",
+      "empenhado": 54932312.53
+     },
+     {
+      "nome": "PREGÃO ELETRÔNICO",
+      "empenhado": 37190331.28
+     },
+     {
+      "nome": "CONCORRÊNCIA",
+      "empenhado": 21521219.12
+     },
+     {
+      "nome": "INEXIGÍVEL",
+      "empenhado": 9177232.5
+     },
+     {
+      "nome": "TOMADA DE PREÇOS",
+      "empenhado": 6440138.06
+     },
+     {
+      "nome": "CONVITE",
+      "empenhado": 550047.92
+     }
+    ],
+    "credores": {
+     "principais": [
+      {
+       "nome": "INSTITUTO MORGAN DE EDUCACAO, SAUDE E ESPORTES",
+       "cnpj": "10733807000197",
+       "pago": 34034786.39
+      },
+      {
+       "nome": "MINISTERIO DA ECONOMIA RECEITA FEDERAL",
+       "cnpj": "00394460005887",
+       "pago": 30823178.03
+      },
+      {
+       "nome": "INSTITUTO DE PREVIDENCIA SOCIAL DOS SERVIDORES MUNICIPAIS DE ITUPEVA",
+       "cnpj": "23907409000191",
+       "pago": 26988822.61
+      },
+      {
+       "nome": "VIACAO ITUPEVA LTDA",
+       "cnpj": "69004083000193",
+       "pago": 25603258.52
+      },
+      {
+       "nome": "LITUCERA LIMPEZA E ENGENHARIA LTDA",
+       "cnpj": "62011788000199",
+       "pago": 17098542.88
+      },
+      {
+       "nome": "CAIXA ECONOMICA FEDERAL",
+       "cnpj": "00360305000104",
+       "pago": 15199927.16
+      },
+      {
+       "nome": "BANDEIRANTES COMERCIO DE DESCARTAVEIS LTDA ME",
+       "cnpj": "68258268000161",
+       "pago": 12616382.32
+      },
+      {
+       "nome": "ACCREDITO GESTAO DE BENEFICIOS",
+       "cnpj": "30301043000178",
+       "pago": 11916178.96
+      },
+      {
+       "nome": "COMERCIAL JOAO AFONSO LTDA",
+       "cnpj": "53437315000167",
+       "pago": 8453279.2
+      },
+      {
+       "nome": "CONSORCIO INTERMUNICIPAL DE SAUDE NA REGIAO METROPOLITANA DE CAMPINAS NORTE CISMETRO",
+       "cnpj": "19947645000164",
+       "pago": 7686060.49
+      },
+      {
+       "nome": "NAT NUTRI ALIMENTOS EIRELI",
+       "cnpj": "21813311000140",
+       "pago": 5181691.0
+      },
+      {
+       "nome": "CPFL CIA PIRATININGA FORCA LUZ",
+       "cnpj": "04172213000151",
+       "pago": 5124969.73
+      },
+      {
+       "nome": "INSTITUTO NACIONAL DO SEGURO SOCIAL INSS",
+       "cnpj": "29979036000140",
+       "pago": 3832123.22
+      },
+      {
+       "nome": "SAO PAULO TRIBUNAL DE JUSTICA",
+       "cnpj": "51174001000193",
+       "pago": 3807638.46
+      },
+      {
+       "nome": "GRAFICA E EDITORA POSIGRAF LTDA",
+       "cnpj": "75104422000882",
+       "pago": 3687694.52
+      }
+     ],
+     "demais_pj": {
+      "quantidade": 427,
+      "pago": 77545316.53
+     },
+     "folha_municipio": 216156567.66,
+     "pessoas_fisicas": {
+      "quantidade": 269,
+      "pago": 1787037.75
+     },
+     "outros": 0.0
+    }
+   }
+  }
+ ],
+ "alertas": []
+}

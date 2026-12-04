@@ -20,12 +20,13 @@ Projeto independente, sem vínculo com a Câmara, com a Prefeitura ou com partid
 | `scraper/validar_dados.py` | Confere a estrutura do JSON antes da publicação |
 | `scraper/subsidios.py` | Lê a página oficial de subsídios dos vereadores |
 | `scraper/fotos.py` | Copia e reduz as fotos oficiais dos vereadores para `site/fotos/` |
+| `scraper/prefeitura.py` | Receitas e despesas da Prefeitura (arquivos do TCE-SP); gera `site/dados/prefeitura.json` |
 | `site/` | O site (HTML, CSS e JavaScript, sem dependências) |
-| `tests/` | Testes da coleta, da classificação, da busca por bairro e da auditoria |
+| `tests/` | Testes da coleta, da classificação, da busca por bairro, do painel da Prefeitura e da auditoria |
 | `.github/workflows/deploy.yml` | Coleta diária e publicação no GitHub Pages |
 | `auditoria/auditar_dados.py` | Confere os dados do robô contra o portal da Câmara e gera `auditoria/relatorio.md` |
 | `auditoria/amostra_manual.csv` | Conferências feitas à mão no portal |
-| `docs/fontes-de-dados.md` | Onde ficam os dados no portal da Câmara |
+| `docs/fontes-de-dados.md` | Onde ficam os dados no portal da Câmara e no TCE-SP |
 
 ## Como rodar
 
@@ -35,7 +36,8 @@ O Python roda no ambiente virtual `C:\Tools\python-envs\itupeva`.
 $py = "C:\Tools\python-envs\itupeva\Scripts\python.exe"
 & $py -m pip install -r requirements.txt
 & $py scraper\gerar_dados_site.py --desde 01/01/2026  # gera site/dados/radar.json (ou --sessoes N: as N mais recentes)
-& $py scraper\validar_dados.py                      # confere a estrutura do JSON
+& $py scraper\prefeitura.py                         # gera site/dados/prefeitura.json (TCE-SP)
+& $py scraper\validar_dados.py                      # confere a estrutura dos dois JSON
 & $py -m unittest discover -s tests -v              # testes
 & $py auditoria\auditar_dados.py                   # auditoria contra o portal
 & $py -m http.server 8765 --bind 127.0.0.1 -d site  # site em http://127.0.0.1:8765/
@@ -75,16 +77,50 @@ O workflow `.github/workflows/deploy.yml` roda todos os dias às 03h17 (horário
 
 1. Roda os testes.
 2. Coleta os dados da Câmara (`scraper/gerar_dados_site.py`). Falha se o portal estiver fora do ar, se a leitura das atas vier inconsistente ou se o número de vereadores, sessões ou matérias cair mais de 20% em relação ao JSON publicado.
-3. Confere a estrutura do JSON (`scraper/validar_dados.py`): listas vazias, menos de 9 vereadores ou dado sem link da fonte oficial cancelam a publicação.
-4. Audita os dados contra o portal (`auditoria/auditar_dados.py`). Divergência sem explicação cancela a publicação; pendências, não. O relatório aparece no resumo da execução.
-5. Grava o `site/dados/radar.json` novo e as fotos (`site/fotos/`) no repositório.
-6. Publica a pasta `site/` no GitHub Pages.
+3. Coleta as receitas e despesas da Prefeitura no TCE-SP (`scraper/prefeitura.py`). Um ano que falhe ou que não confira com os totais do TCE mantém a versão publicada anteriormente, com alerta. Sem versão anterior, a etapa falha.
+4. Confere a estrutura dos dois JSON (`scraper/validar_dados.py`): listas vazias, menos de 9 vereadores, dado sem link da fonte oficial ou ano da Prefeitura sem conferência cancelam a publicação.
+5. Audita os dados contra o portal (`auditoria/auditar_dados.py`). Divergência sem explicação cancela a publicação; pendências, não. O relatório aparece no resumo da execução.
+6. Grava o `site/dados/radar.json` e o `site/dados/prefeitura.json` novos e as fotos (`site/fotos/`) no repositório.
+7. Publica a pasta `site/` no GitHub Pages.
 
 Se qualquer etapa falhar, as seguintes não rodam e o site continua na última versão publicada. Os alertas da coleta aparecem como avisos na execução.
 
 Para publicar mesmo com uma queda grande e esperada nos números (por exemplo, no início de uma legislatura), dispare o workflow manualmente e marque a opção `forcar`.
 
 Configuração necessária, uma vez, no GitHub: em Settings, Pages, Build and deployment, campo Source, escolha "GitHub Actions". O `site/dados/radar.json` precisa estar no repositório, porque a coleta compara os números novos com ele.
+
+## Prefeitura: receitas e despesas
+
+A aba Prefeitura (`#/prefeitura`) mostra as receitas e despesas da Prefeitura Municipal de Itupeva desde 2025, início do mandato atual do Executivo. Fica separada das telas dos vereadores.
+
+### Fonte
+
+O Portal da Transparência Municipal do TCE-SP tem uma página por município e ano (`https://transparencia.tce.sp.gov.br/municipio/itupeva/<ano>`) com os totais do município e dois arquivos CSV compactados, "Receita Detalhada" e "Despesa Detalhada", com um registro por lançamento. São três pedidos por ano. Os dados são informados pela própria Prefeitura e o TCE-SP avisa que ainda serão verificados pela fiscalização.
+
+A API do TCE-SP (`/api/json/despesas/...`) também funciona, mas não traz a área de governo da despesa e exige um pedido por mês. Por isso o robô usa os arquivos.
+
+### O que o painel mostra
+
+- Resumo do período: receita arrecadada e despesa empenhada, liquidada e paga.
+- Mês a mês: receita arrecadada e despesa paga, na mesma escala, em tabela com barras.
+- Receitas: as 10 maiores (nome oficial da classificação da receita, já com as deduções registradas) e o total por tipo de receita.
+- Despesas: por área de governo (função), por grupo de natureza (pessoal, outras despesas correntes, investimentos, dívida) e por modalidade de contratação.
+- Quem recebeu: as 15 pessoas jurídicas que mais receberam pagamentos, com CNPJ.
+
+### Regras (`scraper/prefeitura.py`)
+
+- Entram só os lançamentos do órgão "PREFEITURA MUNICIPAL DE ITUPEVA". A Câmara e o Instituto de Previdência ficam de fora.
+- Empenhado = empenhado + reforço − anulação. Liquidado e pago são somados como vêm. Os três se referem a empenhos do próprio ano; restos a pagar de anos anteriores ficam em outro arquivo do TCE e não entram.
+- O grupo de natureza da despesa vem do 2º dígito do código do elemento (classificação nacional da despesa). Um código fora da tabela barra a coleta do ano.
+- Pagamentos ao CNPJ do próprio Município (folha dos servidores) aparecem à parte, fora da lista de credores.
+- Pessoas físicas aparecem só somadas, com a quantidade, sem nomes. O histórico (texto livre) de cada despesa não é copiado.
+- **Conferência:** a soma do município inteiro (receitas e despesa empenhada) precisa bater ao centavo com os totais da página do TCE-SP. Se não bater, o ano mantém a versão anterior. Um ano que já estava no site também não pode perder meses.
+- O painel não compara anos, não calcula saldo entre receita e despesa e não avalia a gestão. Cores: azul para receita e âmbar para despesa, validadas para daltonismo; nada de verde ou vermelho.
+
+### Limites
+
+- A despesa não traz o bairro nem a obra específica; a ação e o programa existem no arquivo, mas ainda não são exibidos.
+- Os arquivos do TCE-SP são atualizados periodicamente (semanalmente, segundo o portal), então o mês mais recente pode estar incompleto.
 
 ## Classificação das matérias
 

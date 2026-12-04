@@ -45,11 +45,11 @@ function preencher(el, ...filhos) {
 }
 
 /** Link para a fonte oficial: abre em nova aba e avisa leitores de tela. */
-function fonte(href, texto) {
+function fonte(href, texto, site = "o site da Câmara") {
   if (!href) return null;
   return h("a", { href, target: "_blank", rel: "noopener" },
     texto, h("span", { "aria-hidden": "true" }, " ↗"),
-    h("span", { class: "sr" }, " (abre o site da Câmara em nova aba)"));
+    h("span", { class: "sr" }, ` (abre ${site} em nova aba)`));
 }
 
 function sem(s) {
@@ -500,6 +500,7 @@ function painelMetodo() {
       item("#/sobre/bairros", "Pedidos repetidos", "mesmo local e mesmo tema, em datas diferentes; não provam omissão."),
       item("#/sobre/numeros", "Votos", "só os registrados nome a nome na ata."),
       item("#/sobre/subsidio", "Subsídio", "página oficial de subsídios da Câmara, copiada como está."),
+      item("#/sobre/prefeitura", "Prefeitura", "receitas e despesas informadas ao Tribunal de Contas do Estado."),
       item("#/sobre/correcoes", "Achou um erro?", "veja como avisar.")));
 }
 
@@ -969,7 +970,8 @@ function telaSobre() {
     h("h2", {}, "De onde vêm os dados"),
     h("ul", {},
       h("li", {}, "Vereadores e sessões: ", fonte(D.fonte_base, "sistema de processo legislativo (SAPL) da Câmara"), "."),
-      h("li", {}, "Presença, indicações, requerimentos, moções, projetos e votações nominais: texto das atas das sessões, em PDF, publicadas no mesmo sistema.")),
+      h("li", {}, "Presença, indicações, requerimentos, moções, projetos e votações nominais: texto das atas das sessões, em PDF, publicadas no mesmo sistema."),
+      h("li", {}, "Receitas e despesas da Prefeitura: ", h("a", { href: "#/sobre/prefeitura" }, "Portal da Transparência Municipal do Tribunal de Contas do Estado"), ".")),
 
     h("h2", { id: "numeros" }, "O que significam os números"),
     h("ul", {},
@@ -1019,6 +1021,22 @@ function telaSobre() {
       "Se a página sair do ar, o site mantém o último valor lido e o robô registra um alerta."),
     D.subsidio ? h("p", { class: "fonte" }, fonte(D.subsidio.fonte, "Página de subsídios no site da Câmara")) : null,
 
+    h("h2", { id: "prefeitura" }, "Prefeitura: receitas e despesas"),
+    h("p", {}, "A aba Prefeitura usa os arquivos \"Receita Detalhada\" e \"Despesa Detalhada\" que o Tribunal de Contas do Estado (TCE-SP) ",
+      "publica para cada município e ano, com os lançamentos informados pela própria Prefeitura. O robô baixa os arquivos a cada atualização, ",
+      "desde 2025, início do mandato atual do Executivo."),
+    h("ul", { class: "metodo" },
+      h("li", {}, "Entram só os lançamentos da Prefeitura. A Câmara Municipal e o Instituto de Previdência dos servidores ficam de fora."),
+      h("li", {}, "Os agrupamentos (por mês, área de governo, tipo de despesa, modalidade de contratação, receita e credor) usam as classificações ",
+        "que vêm nos próprios arquivos. As somas são do Radar."),
+      h("li", {}, "Antes de publicar, o Radar soma o município inteiro e compara com os totais da página do TCE-SP. Se a diferença for de um centavo que seja, ",
+        "o ano não é atualizado e continua a versão anterior."),
+      h("li", {}, "Pagamentos a pessoas físicas aparecem só somados, sem nomes. O texto livre de cada despesa (histórico) não é copiado."),
+      h("li", {}, "O próprio Município de Itupeva aparece como credor na folha de pagamento dos servidores. Esse valor é mostrado à parte, fora da lista de credores."),
+      h("li", {}, "O Radar não compara anos, não calcula saldo entre receita e despesa e não avalia a gestão.")),
+    h("p", { class: "fonte" }, fonte("https://transparencia.tce.sp.gov.br/municipio/itupeva", "Itupeva no Portal da Transparência Municipal do TCE-SP",
+      "o site do Tribunal de Contas do Estado")),
+
     h("h2", {}, "Limites desta versão"),
     h("ul", {},
       h("li", {}, `Versão de teste: cobre ${D.sessoes.length} sessões, de ${D.periodo.inicio} a ${D.periodo.fim}.`),
@@ -1037,6 +1055,206 @@ function telaSobre() {
 
     h("h2", {}, "Quem faz"),
     h("p", {}, "Projeto independente, sem vínculo com a Câmara Municipal de Itupeva, com a Prefeitura ou com partidos."),
+  ];
+}
+
+// ---------------------------------------------------------------- Prefeitura (dados informados ao TCE-SP)
+// Os resumos vêm prontos de scraper/prefeitura.py; aqui só se formata e se calcula percentual.
+
+let P = null;  // dados/prefeitura.json, carregado só quando a tela da Prefeitura é aberta
+let carregandoP = null;
+
+function carregarPrefeitura() {
+  if (!carregandoP) {
+    carregandoP = fetch("dados/prefeitura.json", { cache: "no-cache" })
+      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then((d) => { P = d; })
+      .catch((e) => { carregandoP = null; throw e; });
+  }
+  return carregandoP;
+}
+
+const MESES_EXTENSO = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro",
+  "outubro", "novembro", "dezembro"];
+const TCE = "o site do Tribunal de Contas do Estado";
+const moeda = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+/** Valor arredondado para leitura rápida ("R$ 548,8 milhões"); o valor exato fica no title e na tabela. */
+function moedaCurta(v) {
+  const a = Math.abs(v);
+  const f = (x, casas) => x.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+  if (a >= 1e6) return `R$ ${f(v / 1e6, 1)} ${a < 2e6 ? "milhão" : "milhões"}`;
+  if (a >= 1e3) return `R$ ${f(v / 1e3, 0)} mil`;
+  return moeda(v);
+}
+
+/** "EDUCAÇÃO" → "Educação". Só para nomes de classificação (área, modalidade); nomes de credores ficam como na fonte. */
+const capitalizar = (s) => s.charAt(0).toLocaleUpperCase("pt-BR") + s.slice(1).toLocaleLowerCase("pt-BR");
+const cnpjBR = (c) => c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+
+function periodoDoAno(a) {
+  const [i, f] = [a.meses[0], a.meses.at(-1)];
+  return i === f ? `${MESES_EXTENSO[i - 1]} de ${a.ano}` : `${MESES_EXTENSO[i - 1]} a ${MESES_EXTENSO[f - 1]} de ${a.ano}`;
+}
+
+/**
+ * Barras horizontais de uma série só (uma cor, sem legenda: o título da seção diz o que é).
+ * Cada linha traz nome, valor por extenso arredondado e o percentual do total; o valor exato fica no title.
+ */
+function barrasValor(itens, { total, serie, nome = (x) => x.nome, valor, meta = null }) {
+  const maior = Math.max(...itens.map(valor), 1);
+  return h("ul", { class: `pf-barras ${serie}` }, itens.map((x) => {
+    const v = valor(x);
+    return h("li", { title: `${nome(x)}: ${moeda(v)}` },
+      h("div", { class: "pf-linha" },
+        h("span", { class: "pf-nome" }, nome(x)),
+        h("span", { class: "pf-valor" }, moedaCurta(v))),
+      h("span", { class: "pf-barra", "aria-hidden": "true" },
+        h("span", { style: `width:${Math.max(0, (100 * v) / maior)}%` })),
+      h("span", { class: "meta" }, total ? `${pctTexto(v, total)} do total` : null, meta ? meta(x) : null));
+  }));
+}
+
+function secaoPf(id, titulo, ...filhos) {
+  return h("section", { class: "pf-secao", id, "aria-labelledby": `${id}-titulo` },
+    h("h2", { id: `${id}-titulo` }, titulo), filhos);
+}
+
+const calculoTce = (texto) => h("p", { class: "calculo" },
+  [texto, "Soma do Radar sobre os lançamentos que a Prefeitura informou ao TCE-SP."].filter(Boolean).join(" "));
+
+function telaPrefeitura(anoTexto) {
+  if (!P) {
+    carregarPrefeitura()
+      .then(() => { if (location.hash.startsWith("#/prefeitura")) rotear(null, { contar: false }); })
+      .catch(() => {
+        if (!location.hash.startsWith("#/prefeitura")) return;
+        preencher(document.getElementById("conteudo"), h("h1", {}, "Prefeitura de Itupeva"),
+          h("div", { class: "erro" }, h("p", {}, "Não foi possível carregar os dados da Prefeitura. Verifique a conexão e recarregue a página.")));
+      });
+    return [h("h1", {}, "Prefeitura de Itupeva"), h("p", { class: "carregando" }, "Carregando dados…")];
+  }
+  const a = P.anos.find((x) => String(x.ano) === anoTexto) || P.anos[0];
+  const r = a.receitas;
+  const d = a.despesas;
+  const c = d.credores;
+  const periodo = periodoDoAno(a);
+  const link = (s) => `#/prefeitura/${a.ano}/${s}`;
+  const fonteAno = h("p", { class: "fonte" }, fonte(a.fonte.pagina, `Página de Itupeva no TCE-SP, ${a.ano}`, TCE));
+
+  const numero = (valor, rotulo) => h("li", {}, h("div", { class: "numero", title: moeda(valor) },
+    h("strong", {}, moedaCurta(valor)), h("span", {}, rotulo)));
+
+  const maiorMes = Math.max(...r.por_mes.map((m) => m.arrecadado), ...d.por_mes.map((m) => m.pago), 1);
+  const barraMes = (v, serie) => h("span", { class: `pf-barra ${serie}`, "aria-hidden": "true" },
+    h("span", { style: `width:${Math.max(0, (100 * v) / maiorMes)}%` }));
+  const linhasMes = a.meses.map((mes) => {
+    const rec = (r.por_mes.find((m) => m.mes === mes) || {}).arrecadado || 0;
+    const pago = (d.por_mes.find((m) => m.mes === mes) || {}).pago || 0;
+    return h("tr", {},
+      h("th", { scope: "row" }, capitalizar(MESES_EXTENSO[mes - 1])),
+      h("td", { title: moeda(rec) }, moedaCurta(rec), barraMes(rec, "s-receita")),
+      h("td", { title: moeda(pago) }, moedaCurta(pago), barraMes(pago, "s-despesa")));
+  });
+
+  return [
+    h("h1", {}, "Prefeitura de Itupeva"),
+    h("p", { class: "intro" }, "Receitas e despesas da Prefeitura Municipal de Itupeva, como a própria Prefeitura as informou ao ",
+      "Tribunal de Contas do Estado de São Paulo (TCE-SP). Não inclui a Câmara Municipal nem o Instituto de Previdência dos servidores. ",
+      "Os números são somas feitas pelo Radar, conferidas com os totais publicados pelo TCE-SP."),
+    h("p", { class: "rotulo-peq" }, "Ano"),
+    h("ul", { class: "chips" }, P.anos.map((x) => h("li", {},
+      h("a", { class: "chip", href: `#/prefeitura/${x.ano}`, "aria-current": x.ano === a.ano ? "page" : null },
+        String(x.ano), x.meses.length < 12 ? h("span", { class: "chip-n" }, `até ${MESES[x.meses.at(-1) - 1]}`) : null)))),
+    h("p", { class: "atualizado" }, `Período: ${periodo}. Arquivos do TCE-SP atualizados em ${a.fonte.atualizado_em || "data não informada"}; `,
+      `lidos pelo Radar em ${dataBR(P.gerado_em)}.`),
+    h("ul", { class: "indice", "aria-label": "Nesta página" },
+      [["numeros", "Resumo"], ["meses", "Mês a mês"], ["receitas", "Receitas"], ["areas", "Áreas"], ["tipos", "Tipos de despesa"],
+        ["credores", "Quem recebeu"], ["contratacao", "Contratação"], ["fonte", "Fonte"]]
+        .map(([id, t]) => h("li", {}, h("a", { href: link(id) }, t)))),
+
+    secaoPf("numeros", `Resumo de ${periodo}`,
+      h("ul", { class: "numeros pf-kpis" },
+        numero(r.total, "receita arrecadada"),
+        numero(d.total.empenhado, "despesa empenhada"),
+        numero(d.total.liquidado, "despesa liquidada"),
+        numero(d.total.pago, "despesa paga")),
+      h("details", {},
+        h("summary", {}, "O que é empenhado, liquidado e pago"),
+        h("ul", { class: "metodo" },
+          h("li", {}, h("strong", {}, "Empenhado: "), "valor reservado no orçamento para uma despesa contratada, o compromisso de pagar. Já descontadas as anulações."),
+          h("li", {}, h("strong", {}, "Liquidado: "), "a Prefeitura registrou que o serviço foi prestado ou o material foi entregue."),
+          h("li", {}, h("strong", {}, "Pago: "), "o dinheiro saiu para o credor."),
+          h("li", {}, "Os três valores se referem a despesas empenhadas no próprio ano. Pagamentos de despesas de anos anteriores (restos a pagar) não entram aqui."))),
+      calculoTce("")),
+
+    secaoPf("meses", "Mês a mês",
+      h("p", { class: "nota" }, "Receita arrecadada e despesa paga em cada mês, na mesma escala. O Radar não calcula saldo: ",
+        "receitas de um mês pagam despesas de outros, e parte das receitas tem destino obrigatório, como educação e saúde."),
+      h("ul", { class: "legenda pf-legenda" },
+        h("li", {}, h("span", { class: "amostra s-receita", "aria-hidden": "true" }), "Receita arrecadada"),
+        h("li", {}, h("span", { class: "amostra s-despesa", "aria-hidden": "true" }), "Despesa paga")),
+      h("table", { class: "pf-meses" },
+        h("caption", { class: "sr" }, `Receita arrecadada e despesa paga por mês, ${periodo}`),
+        h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Mês"), h("th", { scope: "col" }, "Receita arrecadada"),
+          h("th", { scope: "col" }, "Despesa paga"))),
+        h("tbody", {}, linhasMes)),
+      calculoTce("")),
+
+    secaoPf("receitas", "De onde vem o dinheiro",
+      h("p", { class: "nota" }, `As ${r.principais.length} maiores receitas do período, com os nomes usados na contabilidade pública. `,
+        "Os valores já vêm com as deduções registradas pela Prefeitura (por exemplo, a parte do FPM e do ICMS que vai para o FUNDEB)."),
+      barrasValor(r.principais, { total: r.total, serie: "s-receita", valor: (x) => x.arrecadado }),
+      r.demais.quantidade ? h("p", { class: "meta" }, `Outras ${r.demais.quantidade} receitas somadas: ${moedaCurta(r.demais.arrecadado)}.`) : null,
+      h("h3", { class: "pf-sub" }, "Por tipo de receita"),
+      barrasValor(r.por_tipo, { total: r.total, serie: "s-receita", valor: (x) => x.arrecadado }),
+      calculoTce("Agrupamento pela classificação oficial da receita."), fonteAno),
+
+    secaoPf("areas", "Em que áreas foi gasto",
+      h("p", { class: "nota" }, "Despesa paga por área de governo (a \"função\" da contabilidade pública). ",
+        "A área é informada pela Prefeitura em cada despesa."),
+      barrasValor(d.por_funcao, { total: d.total.pago, serie: "s-despesa", nome: (x) => capitalizar(x.nome), valor: (x) => x.pago,
+        meta: (x) => ` · empenhado: ${moedaCurta(x.empenhado)}` }),
+      calculoTce(""), fonteAno.cloneNode(true)),
+
+    secaoPf("tipos", "Tipos de despesa",
+      h("p", { class: "nota" }, "Despesa paga pelo grupo da classificação oficial: pessoal (salários e encargos), outras despesas correntes ",
+        "(serviços, materiais, contratos, repasses), investimentos (obras e equipamentos) e dívida."),
+      barrasValor(d.por_grupo, { total: d.total.pago, serie: "s-despesa", valor: (x) => x.pago }),
+      calculoTce("O grupo vem do código do elemento de despesa (2º dígito)."), fonteAno.cloneNode(true)),
+
+    secaoPf("credores", "Quem recebeu pagamentos",
+      h("p", { class: "nota" }, `As ${c.principais.length} pessoas jurídicas (empresas, entidades e órgãos públicos) que mais receberam pagamentos no período, `,
+        "com o nome registrado pela Prefeitura. Receber pagamentos da Prefeitura não indica, por si só, irregularidade: a lista mostra contratos, ",
+        "convênios, repasses e tributos registrados."),
+      barrasValor(c.principais, { total: d.total.pago, serie: "s-despesa", valor: (x) => x.pago, meta: (x) => ` · CNPJ ${cnpjBR(x.cnpj)}` }),
+      h("ul", { class: "metodo pf-outros" },
+        h("li", {}, `Folha de pagamento dos servidores (o credor registrado é o próprio Município de Itupeva): ${moedaCurta(c.folha_municipio)}.`),
+        c.demais_pj.quantidade ? h("li", {}, `Outras ${c.demais_pj.quantidade} pessoas jurídicas: ${moedaCurta(c.demais_pj.pago)}.`) : null,
+        c.pessoas_fisicas.quantidade ? h("li", {}, `${plural(c.pessoas_fisicas.quantidade, "pessoa física", "pessoas físicas")}: `,
+          `${moedaCurta(c.pessoas_fisicas.pago)}, somados. O Radar não mostra nomes de pessoas físicas.`) : null,
+        c.outros ? h("li", {}, `Outros credores sem CNPJ nem CPF: ${moedaCurta(c.outros)}.`) : null),
+      calculoTce(""),
+      h("p", { class: "fonte" }, fonte(a.fonte.fornecedores, "Consultar um fornecedor pelo CNPJ no TCE-SP", TCE))),
+
+    secaoPf("contratacao", "Como as despesas foram contratadas",
+      h("p", { class: "nota" }, "Despesa empenhada pela modalidade de contratação informada em cada empenho. ",
+        "\"Outros/não aplicável\" reúne despesas que não passam por licitação, como a folha de pagamento, encargos, tributos e repasses."),
+      barrasValor(d.por_modalidade, { total: d.total.empenhado, serie: "s-despesa", nome: (x) => capitalizar(x.nome), valor: (x) => x.empenhado }),
+      calculoTce(""), fonteAno.cloneNode(true)),
+
+    secaoPf("fonte", "Fonte e conferência",
+      h("ul", { class: "metodo" },
+        h("li", {}, "Fonte: Portal da Transparência Municipal do TCE-SP, com os arquivos \"Receita Detalhada\" e \"Despesa Detalhada\" de ", String(a.ano), ". ",
+          fonte(a.fonte.pagina, "Página do ano", TCE), " · ", fonte(a.fonte.receitas, "Receitas (CSV)", TCE), " · ",
+          fonte(a.fonte.despesas, "Despesas (CSV)", TCE)),
+        h("li", {}, "Conferência: a soma feita pelo Radar para o município inteiro bate com os totais da página do TCE-SP ",
+          `(receita de ${moeda(a.conferencia.receita_municipio)} e despesa empenhada de ${moeda(a.conferencia.despesa_empenhada_municipio)}). `,
+          "Se não bater, o Radar não atualiza o ano."),
+        h("li", {}, "Os dados são informados pela própria Prefeitura e, segundo o TCE-SP, ainda serão verificados pela fiscalização. ",
+          "A Prefeitura pode corrigir lançamentos, e o TCE-SP atualiza os arquivos periodicamente."),
+        h("li", {}, "O Radar não compara anos, não calcula saldo e não avalia a gestão: mostra as somas e o link para os registros.")),
+      h("p", {}, h("a", { href: "#/sobre/prefeitura" }, "Como os dados da Prefeitura são obtidos"))),
   ];
 }
 
@@ -1071,14 +1289,15 @@ function telaNaoEncontrada() {
 
 // ---------------------------------------------------------------- rotas
 
-function rotear() {
+function rotear(_evento, { contar = true } = {}) {
   const main = document.getElementById("conteudo");
   const [caminho, query] = location.hash.replace(/^#/, "").split("?");
   const partes = caminho.split("/").filter(Boolean);
   const params = new URLSearchParams(query || "");
   let tela, rota, secao = null;
 
-  if (partes[0] === "vereador") { secao = partes[2]; tela = telaVereador(Number(partes[1]), secao); rota = "vereadores"; }
+  if (partes[0] === "prefeitura") { tela = telaPrefeitura(partes[1]); rota = "prefeitura"; secao = partes[2]; }
+  else if (partes[0] === "vereador") { secao = partes[2]; tela = telaVereador(Number(partes[1]), secao); rota = "vereadores"; }
   else if (partes[0] === "sessoes") { tela = telaSessoes(); rota = "sessoes"; }
   else if (partes[0] === "sessao") { tela = telaSessao(Number(partes[1])); rota = "sessoes"; }
   else if (partes[0] === "busca") { tela = telaBusca(params.get("q")); rota = "busca"; }
@@ -1090,6 +1309,8 @@ function rotear() {
   else { tela = telaNaoEncontrada(); }
 
   preencher(main, tela);
+  const faixa = document.getElementById("faixa-teste");
+  if (faixa.childElementCount) faixa.hidden = rota === "prefeitura";
   main.classList.toggle("larga", partes.length === 0);  // a página inicial usa a largura toda
   document.querySelectorAll(".menu a").forEach((a) => {
     if (a.dataset.rota === rota) a.setAttribute("aria-current", "page");
@@ -1102,7 +1323,7 @@ function rotear() {
   if (alvo) alvo.scrollIntoView();
   else window.scrollTo(0, 0);
   main.focus({ preventScroll: true });
-  contarVisita(caminho);
+  if (contar) contarVisita(caminho);
 }
 
 async function iniciar() {

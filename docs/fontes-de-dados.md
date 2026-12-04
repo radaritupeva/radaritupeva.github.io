@@ -119,6 +119,20 @@ Resultado em 6 sessões (de 22/09/2026 a 17/11/2026, uma delas audiência públi
 
 Em cada ata, a quantidade de votos lidos é igual à quantidade de "(APROVO)", "(REJEITO)" e "(ME ABSTENHO)" no texto, e todos os 35 nomes distintos encontrados correspondem a um único vereador.
 
+## Prefeitura (TCE-SP)
+
+Levantamento de 04/12/2026. O site da Prefeitura (`itupeva.sp.gov.br`) tem um portal da transparência interativo (sistema da Citynex, em Oracle APEX), sem download de dados, e uma lista de licitações em HTML (1.316 itens, sem exportação). Não há seção de dados abertos nem plano de metas publicado. A fonte usada é o TCE-SP:
+
+| Dado | Endereço | Formato | Situação |
+|---|---|---|---|
+| Totais do município por ano | `https://transparencia.tce.sp.gov.br/municipio/itupeva/<ano>` | HTML | "Receita Total" e "Despesa Total" (despesa empenhada, todos os órgãos). Usados na conferência |
+| Receita detalhada | `https://transparencia.tce.sp.gov.br/sites/default/files/csv/receitas-itupeva-<ano>.zip` | CSV (`;`, Latin-1) | Um lançamento por linha, com órgão, mês, fonte de recurso e a classificação da receita em níveis (categoria, subcategoria, ..., `ds_dd2`). Deduções vêm negativas |
+| Despesa detalhada | `https://transparencia.tce.sp.gov.br/sites/default/files/csv/despesas-itupeva-<ano>.zip` | CSV (`;`, Latin-1) | Cerca de 2,8 MB compactado. Eventos: Empenhado, Anulação, Valor Liquidado, Valor Pago ("Reforço" não apareceu em 2025 nem em 2026, mas o robô o soma ao empenhado se aparecer). Traz credor, função, subfunção, programa, ação, fonte, modalidade de licitação, elemento e histórico |
+| API | `https://transparencia.tce.sp.gov.br/api/json/despesas/itupeva/<ano>/<mês>` (e `receitas`) | JSON | Sem autenticação. Não traz função nem elemento. A página da API diz 2014 a 2019, mas 2024 e 2026 responderam |
+| Painel de obras | `https://paineldeobras.tce.sp.gov.br/` | Interativo | Não lido |
+
+Em 04/12/2026, os arquivos de 2026 iam até outubro (atualizados em 25/11/2026). As somas do município conferiram ao centavo com a página do TCE em 2025 e 2026. Os órgãos presentes são Prefeitura, Câmara e Instituto de Previdência; o "credor" de maior valor é o próprio Município (CNPJ 45.780.061/0001-57), que corresponde à folha dos servidores.
+
 ## Decisões tomadas
 
 - **Critério de presença (dezembro de 2026).** Vale a chamada nominal feita no início da Ordem do Dia e registrada na ata, e só em sessões ordinárias e extraordinárias. Sem chamada na ata, vale a lista de presença do SAPL, e o robô emite alerta. A lista do SAPL fica guardada como segunda fonte, e as diferenças aparecem na página da sessão.

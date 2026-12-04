@@ -65,6 +65,10 @@ jobs:
           python scraper/gerar_dados_site.py --desde "$DESDE" $extra
 
       # Estrutura vazia ou incompleta, ou dado sem link da fonte oficial: cancela o deploy.
+      - name: Coletar os dados da Prefeitura (TCE-SP)
+        # um ano com problema mantém a versão anterior (com alerta); sem versão anterior, o passo falha
+        run: python scraper/prefeitura.py
+
       - name: Validar a estrutura dos dados
         run: python scraper/validar_dados.py
 
@@ -91,7 +95,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/dados/radar.json site/fotos
+          git add site/dados/radar.json site/dados/prefeitura.json site/fotos
           if git diff --cached --quiet; then
             echo "Dados sem mudança."
           else
