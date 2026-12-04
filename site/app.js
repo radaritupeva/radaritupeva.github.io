@@ -320,10 +320,9 @@ function secaoRepetidos() {
         h("a", { class: "seta", href: `#/local/${l.id}` }, "Ver os pedidos e as atas →")));
   };
   return h("section", { class: "secao", id: "repetidos", "aria-labelledby": "repetidos-titulo" },
-    cabecalho("repetidos", "Cruzamento do Radar", "Pedidos que se repetem",
-      "Quando o mesmo tema volta a ser pedido para o mesmo lugar em sessões diferentes, o Radar junta os pedidos. ",
+    h("h2", { class: "sr", id: "repetidos-titulo" }, "Pedidos que se repetem"),
+    h("p", { class: "apoio" }, "Quando o mesmo tema volta a ser pedido para o mesmo lugar em sessões diferentes, o Radar junta os pedidos. ",
       "O site da Câmara não faz esse cruzamento."),
-    avisoRepeticao(),
     h("ul", { class: "grade-3" }, lista.map(card)),
     h("p", { class: "calculo" }, `Contagem do Radar: ${plural(D.recorrencias.length, "grupo", "grupos")} de pedidos com o mesmo local `,
       "e o mesmo tema, em datas diferentes. Os seis com mais pedidos. ",
@@ -772,7 +771,6 @@ function telaBusca(qInicial) {
     campo,
     h("p", { class: "nota" }, "Para ver as propostas de um bairro e os pedidos repetidos, use ",
       h("a", { href: "#/bairros" }, "Bairros e ruas"), "."),
-    avisoRepeticao(),
     resultados,
   ];
 }
@@ -780,13 +778,16 @@ function telaBusca(qInicial) {
 // ---------------------------------------------------------------- bairros e pedidos repetidos
 
 /** Aviso obrigatório em toda tela que junta pedidos por local ou tema (princípio 5 do projeto). */
+/** Aviso obrigatório sobre pedidos repetidos (princípio 5). Fica no rodapé de todas as páginas, em letra
+ * pequena, e como parágrafo comum na página Sobre. Texto único: não repita esta redação em outro lugar. */
 function avisoRepeticao() {
-  return h("aside", { class: "aviso", role: "note", "aria-label": "Aviso sobre pedidos repetidos" },
-    h("p", { class: "aviso-titulo" }, "Pedido repetido não é prova de omissão"),
-    h("p", {}, "Pedidos repetidos não significam, necessariamente, omissão da Prefeitura (Poder Executivo). ",
-      "Um pedido pode voltar porque o serviço está em andamento ou depende de orçamento, licitação ou outro órgão; ",
-      "porque vereadores diferentes pediram a mesma coisa; ou porque o problema reapareceu depois de resolvido."),
-    h("p", {}, "O Radar mostra apenas os pedidos registrados nas atas da Câmara. Ele não tem informação sobre o atendimento."));
+  return [
+    h("strong", {}, "Pedido repetido não é prova de omissão."),
+    " Pedidos repetidos não significam, necessariamente, omissão da Prefeitura (Poder Executivo). ",
+    "Um pedido pode voltar porque o serviço está em andamento ou depende de orçamento, licitação ou outro órgão; ",
+    "porque vereadores diferentes pediram a mesma coisa; ou porque o problema reapareceu depois de resolvido. ",
+    "O Radar mostra apenas os pedidos registrados nas atas da Câmara. Ele não tem informação sobre o atendimento.",
+  ];
 }
 
 const ROTULO_TIPO_LOCAL = { bairro: "Bairro ou loteamento", via: "Rua, avenida, estrada ou praça" };
@@ -910,7 +911,6 @@ function telaBairros(qInicial, temaInicial) {
     h("h1", {}, "Bairros e ruas"),
     h("p", { class: "intro" }, "Encontre as propostas que citam um bairro ou uma rua de Itupeva, ",
       "com o link da ata de cada uma."),
-    avisoRepeticao(),
     h("label", { class: "rotulo", for: "busca-local" }, "Nome do bairro ou da rua"),
     campo,
     h("p", { class: "calculo" }, "A Câmara não registra o bairro de cada pedido: o Radar identifica os nomes no texto das atas. ",
@@ -937,7 +937,6 @@ function telaLocal(id) {
     h("p", { class: "meta" }, ROTULO_TIPO_LOCAL[l.tipo]),
     parecidos.length ? h("p", { class: "nota" }, "Nomes parecidos, mantidos separados pelo Radar: ",
       parecidos.map((o, i) => [i ? ", " : "", h("a", { href: `#/local/${o.id}` }, o.nome)]), ".") : null,
-    avisoRepeticao(),
 
     h("h2", {}, `Pedidos sobre o mesmo tema em datas diferentes (${recorrencias.length})`),
     h("p", { class: "nota" }, "Indicações e requerimentos que citam este local e tratam do mesmo tema, ",
@@ -1005,7 +1004,7 @@ function telaSobre() {
         "Pode juntar pedidos de vereadores diferentes e pedidos parecidos, mas não idênticos (por exemplo, a quadra e o parquinho do mesmo bairro). ",
         "O autor não entra na regra."),
       h("li", {}, "Pedidos que valem para a cidade toda, ou que não citam um nome de local, ficam fora da busca por bairro. Eles continuam na busca geral e na página de cada vereador.")),
-    avisoRepeticao(),
+    h("p", {}, avisoRepeticao()),
 
     h("h2", { id: "ordenacao" }, "Ordenar a lista de vereadores"),
     h("p", {}, "A lista abre em ordem alfabética. Quem usa o site pode reordená-la por uma das contagens do Radar ",
@@ -1132,6 +1131,7 @@ async function iniciar() {
   const gerado = new Date(D.gerado_em);
   document.getElementById("rodape-atualizacao").textContent =
     `Dados coletados em ${gerado.toLocaleDateString("pt-BR")}.`;
+  preencher(document.getElementById("rodape-aviso"), avisoRepeticao());  // princípio 5, em todas as páginas
   if (CONTATO_CORRECOES.url) {  // princípio 6: o contato para correções aparece em todas as páginas
     preencher(document.getElementById("rodape-contato"), "Encontrou um erro? Avise na ",
       h("a", { href: CONTATO_CORRECOES.url, target: "_blank", rel: "noopener" }, CONTATO_CORRECOES.texto), ".");

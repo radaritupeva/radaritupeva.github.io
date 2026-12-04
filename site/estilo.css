@@ -155,13 +155,6 @@ label.rotulo { display: block; font-weight: 600; margin: 0 0 6px; }
 .erro { border: 1px solid #b3261e; border-radius: var(--raio); padding: var(--espaco); }
 
 /* Bairros e pedidos repetidos */
-.aviso {
-  border: 2px solid var(--link); border-left-width: 8px; border-radius: var(--raio);
-  background: #eef3fb; padding: 12px var(--espaco); margin: 0 0 20px; font-size: 16px;
-}
-.aviso p { margin: 0 0 8px; }
-.aviso p:last-child { margin-bottom: 0; }
-.aviso-titulo { font-weight: 700; font-size: 18px; }
 a.botao { display: inline-block; text-decoration: none; }
 .locais { font-size: 15px; margin: 0 0 8px; }
 .locais-lista { list-style: none; margin: 0 0 12px; padding: 0; border-top: 1px solid var(--borda); }
@@ -318,6 +311,7 @@ select.campo { background: #fff; color: var(--texto); }
 /* Rodapé */
 .rodape { border-top: 1px solid var(--borda); background: var(--fundo-suave); font-size: 15px; color: var(--texto-2); padding: 12px 0 24px; }
 .rodape p { margin: 8px 0; }
+.rodape-aviso { font-size: 13px; line-height: 1.45; }
 
 @media (min-width: 640px) {
   .numeros { grid-template-columns: repeat(4, 1fr); }

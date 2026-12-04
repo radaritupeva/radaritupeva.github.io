@@ -53,7 +53,7 @@ Conta como presente o vereador marcado "(PRESENTE)" na chamada nominal feita no 
 
 A página inicial reúne, nesta ordem:
 
-1. **Pedidos que se repetem**: os seis grupos de pedidos com o mesmo local e o mesmo tema que têm mais pedidos, com o aviso obrigatório, quantos vereadores pediram e o intervalo de datas.
+1. **Pedidos que se repetem**: os seis grupos de pedidos com o mesmo local e o mesmo tema que têm mais pedidos, com quantos vereadores pediram e o intervalo de datas. A seção não tem título visível (só para leitores de tela).
 2. **Os números do período**: bairros mais citados em botões, total de propostas dos vereadores, propostas por vereador (em ordem alfabética, com foto e barra), temas mais pedidos e bairros mais citados.
 3. **O que os vereadores propuseram**: barra com a divisão nos 5 grupos e um cartão por grupo, com o link "Ver todas" (`#/grupo/<id>`).
 4. **Os vereadores, um por um**: crachá com foto oficial, nome parlamentar e civil, partido, anel de presença, subsídio com o ano, votos nominais e propostas por grupo. No alto da seção, a proporção de votações nominais em que todos os que votaram votaram igual.
@@ -240,7 +240,7 @@ Projetos de lei e moções aparecem na busca por bairro, mas não entram no cruz
 
 ### Aviso obrigatório
 
-As telas de bairros, de cada local, de busca e a página "Sobre" mostram em destaque o aviso de que pedidos repetidos não significam, necessariamente, omissão da Prefeitura (Poder Executivo). O texto está na função `avisoRepeticao()` em `site/app.js`.
+O rodapé de todas as páginas mostra, em letra pequena, o aviso de que pedidos repetidos não significam, necessariamente, omissão da Prefeitura (Poder Executivo). A página "Sobre" repete o aviso na seção de bairros. O texto está só na função `avisoRepeticao()` em `site/app.js`.
 
 ### Limites
 

@@ -110,7 +110,7 @@ No terminal do Windows, defina `PYTHONIOENCODING=utf-8` para ver os acentos corr
 - Locais, temas e o cruzamento de pedidos repetidos ficam **só** em [scraper/locais.py](scraper/locais.py) (`anotar`, chamada por `gerar_dados_site.py`). O navegador só exibe `locais`, `temas` e `recorrencias` do JSON.
 - Pedido repetido = indicação ou requerimento com o mesmo local, pelo menos um tema em comum e datas diferentes. O autor não entra na regra.
 - Grafias diferentes não são unidas automaticamente; uniões conferidas à mão vão em `APELIDOS`.
-- Toda tela que agrupa pedidos usa `avisoRepeticao()` de `app.js`.
+- O aviso sobre pedidos repetidos tem texto único em `avisoRepeticao()` de `app.js`. Fica no rodapé de todas as páginas, em letra pequena, e como parágrafo na seção de bairros de `telaSobre` (decisão de dezembro de 2026: sem quadro de destaque nas telas).
 - Mudou uma regra? Atualize juntos: `locais.py`, [tests/test_locais.py](tests/test_locais.py), a seção "Busca por bairro e pedidos repetidos" do README.md e a seção "Bairros, ruas e pedidos repetidos" de `telaSobre` em `site/app.js`.
 
 ## Auditoria
