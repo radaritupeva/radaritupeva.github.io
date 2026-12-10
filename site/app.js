@@ -11,9 +11,6 @@ const CONTATO_CORRECOES = {
   url: "https://github.com/radaritupeva/radaritupeva.github.io/issues",
 };
 
-// Contagem de visitas: GoatCounter (sem cookies, sem dados pessoais). O script fica em index.html.
-const CONTADOR_VISITAS = "https://radaritupeva.goatcounter.com";
-
 let D = null; // dados carregados
 const porCod = new Map();
 const sessaoPorCod = new Map();
@@ -1053,13 +1050,6 @@ function telaSobre() {
     h("h2", { id: "correcoes" }, "Encontrou um erro?"),
     contato,
 
-    h("h2", { id: "visitas" }, "Contagem de visitas"),
-    h("p", {}, "O número de visitas no rodapé vem do ",
-      h("a", { href: "https://www.goatcounter.com/", target: "_blank", rel: "noopener" }, "GoatCounter"),
-      ", um serviço de estatísticas de código aberto. Ele não usa cookies e não guarda dados que identifiquem quem visita. ",
-      "O Radar envia só o endereço da tela aberta (por exemplo, a página de um vereador); o que é digitado na busca não é enviado."),
-    h("p", {}, "O número é aproximado: bloqueadores de anúncio impedem a contagem, e acessos de robôs conhecidos são descartados pelo serviço."),
-
     h("h2", {}, "Quem faz"),
     h("p", {}, "Projeto independente, sem vínculo com a Câmara Municipal de Itupeva, com a Prefeitura ou com partidos."),
   ];
@@ -1148,7 +1138,7 @@ const calculoTce = (texto) => h("p", { class: "calculo" },
 function telaPrefeitura(anoTexto) {
   if (!P) {
     carregarPrefeitura()
-      .then(() => { if (location.hash.startsWith("#/prefeitura")) rotear(null, { contar: false }); })
+      .then(() => { if (location.hash.startsWith("#/prefeitura")) rotear(); })
       .catch(() => {
         if (!location.hash.startsWith("#/prefeitura")) return;
         preencher(document.getElementById("conteudo"), h("h1", {}, "Prefeitura de Itupeva"),
@@ -1284,38 +1274,13 @@ function telaPrefeitura(anoTexto) {
   ];
 }
 
-// ---------------------------------------------------------------- contagem de visitas (GoatCounter)
-
-/** Conta a tela atual. Só o caminho da rota é enviado (ex.: /vereador/30): o texto digitado
- * na busca (?q=...) fica de fora. Se o script do GoatCounter for bloqueado, nada acontece. */
-function contarVisita(caminho) {
-  const enviar = () => window.goatcounter.count({ path: caminho || "/", title: document.title });
-  if (window.goatcounter && window.goatcounter.count) { enviar(); return; }
-  const script = document.getElementById("goatcounter");
-  if (script) script.addEventListener("load", enviar, { once: true });
-}
-
-/** Total de visitas no rodapé, lido do contador público do GoatCounter. Se falhar, o rodapé segue sem ele. */
-async function mostrarVisitas() {
-  try {
-    const resp = await fetch(`${CONTADOR_VISITAS}/counter/TOTAL.json`);
-    if (!resp.ok) return;
-    const { count } = await resp.json();
-    if (!count) return;
-    const p = document.getElementById("rodape-visitas");
-    preencher(p, `Visitas ao site: ${count} (contagem do GoatCounter; `,
-      h("a", { href: "#/sobre/visitas" }, "como é feita"), ").");
-    p.hidden = false;
-  } catch (e) { /* contador fora do ar ou bloqueado */ }
-}
-
 function telaNaoEncontrada() {
   return [h("h1", {}, "Página não encontrada"), h("p", {}, h("a", { href: "#/" }, "Voltar para a lista de vereadores"))];
 }
 
 // ---------------------------------------------------------------- rotas
 
-function rotear(_evento, { contar = true } = {}) {
+function rotear() {
   const main = document.getElementById("conteudo");
   const [caminho, query] = location.hash.replace(/^#/, "").split("?");
   const partes = caminho.split("/").filter(Boolean);
@@ -1349,7 +1314,6 @@ function rotear(_evento, { contar = true } = {}) {
   if (alvo) alvo.scrollIntoView();
   else window.scrollTo(0, 0);
   main.focus({ preventScroll: true });
-  if (contar) contarVisita(caminho);
 }
 
 async function iniciar() {
@@ -1386,7 +1350,6 @@ async function iniciar() {
 
   window.addEventListener("hashchange", rotear);
   rotear();
-  mostrarVisitas();
 }
 
 iniciar();

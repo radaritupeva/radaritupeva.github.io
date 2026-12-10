@@ -100,7 +100,6 @@ No terminal do Windows, defina `PYTHONIOENCODING=utf-8` para ver os acentos corr
 - Fotos: cópia reduzida da foto oficial do SAPL em `site/fotos/` (`scraper/fotos.py`), sempre com o link da original. O workflow grava `site/fotos` junto com o JSON.
 - Não há botão para cobrar o vereador nem mensagem pronta (decisão de dezembro de 2026: uma mensagem pronta afirmaria que o problema continua, o que o princípio 5 manda não presumir).
 - O canal de correções fica em `CONTATO_CORRECOES`, no topo de `app.js`.
-- Visitas: GoatCounter (`radaritupeva.goatcounter.com`, sem cookies). O script em `index.html` não conta sozinho (`no_onload`); `contarVisita()` em `app.js` conta cada rota, só com o caminho (nunca o `?q=` da busca). O total aparece no rodapé, lido de `/counter/TOTAL.json`; se falhar, o rodapé segue sem ele. A seção "Contagem de visitas" de `telaSobre` explica a contagem.
 
 ## Prefeitura
 
